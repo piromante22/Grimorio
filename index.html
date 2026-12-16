@@ -31,6 +31,11 @@ button{border-radius:12px;padding:10px 14px;cursor:pointer}
 details{margin:14px 0}
 h1{font:900 clamp(26px,8vw,44px) 'Cinzel Decorative',Georgia,serif;text-align:center;letter-spacing:1px;padding:26px 10px;border:3px double #d4a84b;background:radial-gradient(circle at 50% 0,#3b2a63,#0d0b1a 75%)}
 h1 span{background:linear-gradient(#fff3c4,#e3b64f 50%,#9a6a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px #000)}
+.valore{text-align:center;background:var(--card);border:1px solid #d4a84b;border-radius:16px;padding:14px}
+.valore span{display:block;font-size:14px;color:var(--mute)}.valore b{display:block;font:700 36px Georgia,serif}
+.back{background:#9b4a44;color:#fff;border:0}
+#mic{width:100%;padding:28px;font-size:18px;touch-action:none;user-select:none}
+#mic.on{background:#9b4a44;color:#fff}
 </style>
 </head>
 <body>
@@ -46,7 +51,7 @@ h1 span{background:linear-gradient(#fff3c4,#e3b64f 50%,#9a6a1f);-webkit-backgrou
 <p><button id="exp">Salva backup</button> <label>Ripristina <input type="file" id="rip" accept=".json"></label></p>
 </details>
 <nav id="nav"></nav>
-<p id="azioni"><button id="scan">Scansiona</button> <button id="voce">Voce</button> <button id="scrivi">Scrivi nome</button></p>
+<p id="azioni"><button id="scan">Scansiona</button> <button id="voce">Voce</button> <button id="scrivi">Scrivi nome</button> <button id="set">Set completo</button></p>
 <p><button id="agg">Aggiorna prezzi</button>
 <label class="mute">1 € in DKK <input id="cambio" type="number" step="0.01" style="width:80px"></label></p>
 <input id="cerca" placeholder="Cerca una carta">
@@ -71,7 +76,7 @@ function slim(c){
   db.cards[d.id]=d;return d;
 }
 const price=(c,f)=>f?c.foil:c.eur;
-const money=e=>e?`${e.toFixed(2)} € / ${(e*db.rate).toFixed(0)} kr`:'prezzo n/d';
+const money=e=>e?`${e.toFixed(2).replace('.',',')} € (${(e*db.rate).toFixed(0)} kr)`:'prezzo n/d';
 
 async function importa(){
   const n=$('nome').value.trim().replaceAll('/','-'),name=n?(cur||'Mazzi')+'/'+n:cur;
@@ -102,13 +107,13 @@ async function importa(){
 
 function rows(){
   const v=cur;
-  return Object.entries(db.places).filter(([p])=>!v||p===v||p.startsWith(v+'/')).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]})));
+  return Object.entries(db.places).filter(([p])=>v?p===v||p.startsWith(v+'/'):p!=='Wish List'&&!p.startsWith('Wish List/')).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]})));
 }
 function draw(){
   const all=rows(),q=$('cerca').value.toLowerCase();
   const sum=all.reduce((s,x)=>s+price(x.c,x.r.f)*x.r.q,0);
   const n=all.reduce((s,x)=>s+x.r.q,0),nd=all.filter(x=>!price(x.c,x.r.f)).length;
-  $('tot').innerHTML=`<b>${money(sum)}</b><div class="mute">${n} carte${nd?`, ${nd} righe senza prezzo`:''}</div>`;
+  $('tot').innerHTML=`<div class="valore"><span>Valore complessivo</span><b>${sum.toLocaleString('it-IT',{style:'currency',currency:'EUR'})}</b><span>${Math.round(sum*db.rate).toLocaleString('it-IT')} kr, ${n} carte${nd?`, ${nd} senza prezzo`:''}</span></div>`;
   const groups={};
   all.forEach(x=>(groups[x.c.oid]??=[]).push(x));
   $('grid').innerHTML=!cur&&!q?'':Object.values(groups).filter(g=>g[0].c.name.toLowerCase().includes(q)).map(g=>{
@@ -126,11 +131,11 @@ function folders(){
     db.v2=1;save();
   }
   db.folders??=['Mazzi/Commander','Mazzi/Modern','Mazzi/Pauper','Collezione','Vendite','Trade'];
-  const all=new Set();
+  const all=new Set(['Wish List']);
   [...db.folders,...Object.keys(db.places)].forEach(p=>p.split('/').forEach((_,i,a)=>all.add(a.slice(0,i+1).join('/'))));
   return [...all].sort();
 }
-const icone={Collezione:'📚',Mazzi:'🃏',Vendite:'💰'};
+const icone={Collezione:'📚',Mazzi:'🃏','Wish List':'⭐',Vendite:'💰'};
 function riga(p){
   const l=Object.entries(db.places).filter(([k])=>k===p||k.startsWith(p+'/')).flatMap(([,v])=>v);
   const n=l.reduce((t,r)=>t+r.q,0),v=l.reduce((t,r)=>t+price(db.cards[r.id],r.f)*r.q,0),nome=p.split('/').pop();
@@ -141,7 +146,7 @@ function menu(sel=''){
   const up=cur.split('/').slice(0,-1).join('/'),pre=cur?cur+'/':'';
   let sub=folders().filter(p=>p.startsWith(pre)&&!p.slice(pre.length).includes('/')&&p!==cur);
   if(!cur){const main=Object.keys(icone);sub=[...main,...sub.filter(p=>!main.includes(p)&&(p!=='Trade'||db.places.Trade?.length))]}
-  $('nav').innerHTML=(cur?`<button data-p="${esc(up)}">‹ Indietro</button><h2>${esc(cur)}</h2>`:'')+sub.map(riga).join('')+
+  $('nav').innerHTML=(cur?`<button class="back" data-p="${esc(up)}">‹ Indietro</button><h2>${esc(cur)}</h2>`:'')+sub.map(riga).join('')+
     (cur==='Vendite'?`<button class="row" data-sold><i>✅</i><span><b>Vendute</b><span class="mute">${(db.sold||[]).reduce((t,x)=>t+x.q,0)} carte, incasso ${(db.sold||[]).reduce((t,x)=>t+x.p*x.q,0).toFixed(2)} €</span></span>›</button>`:'')+(cur?'<button data-new>+ Cartella</button>':`<button class="row trade" data-trade><i>🤝</i><span><b>Trade</b><span class="mute">${(db.trades||[]).length} scambi salvati</span></span>›</button>`);
   $('azioni').hidden=!cur;
   draw();
@@ -232,7 +237,8 @@ $('rip').onchange=async e=>{
 };
 const add=$('add');
 let stream;
-const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
+let rec;
+const stop=()=>{rec?.();stream?.getTracks().forEach(t=>t.stop());stream=null};
 add.onclose=stop;
 function apri(html){stop();add.innerHTML='<button onclick="add.close()">Chiudi</button>'+html;if(!add.open)add.showModal()}
 const named=n=>api('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(n));
@@ -248,49 +254,133 @@ function inFolder(c,f){
   save();draw();
 }
 function scrivi(done){
-  apri('<p><input id="nm" placeholder="Nome in inglese"> <button id="go">Cerca</button></p><p id="st"></p>');
-  $('go').onclick=async()=>{try{proponi(await named($('nm').value),done,()=>scrivi(done))}catch(e){$('st').textContent='Non trovata, scrivi più lettere.'}};
+  apri('<p><input id="nm" autocomplete="off" placeholder="Nome, oppure codice: ACR 49" style="width:100%"></p><div id="sug"></div><p id="st"></p>');
+  const cerca=async get=>{try{proponi(await get(),done,()=>scrivi(done))}catch(e){$('st').textContent='Carta non trovata.'}};
+  let timer;
+  $('nm').oninput=()=>{
+    clearTimeout(timer);$('st').textContent='';
+    const q=$('nm').value.trim(),code=q.match(/^([a-z0-9]{3,5})\s+(\d+)$/i);
+    timer=setTimeout(async()=>{
+      const box=$('sug');if(!box)return;
+      if(code){box.innerHTML='<button class="row">Cerca il codice '+esc(q.toUpperCase())+'</button>';box.firstChild.onclick=()=>cerca(()=>api(`https://api.scryfall.com/cards/${code[1].toLowerCase()}/${+code[2]}`));return}
+      if(q.length<3)return box.innerHTML='';
+      const r=await api('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).catch(()=>null);
+      if(!r||$('nm')?.value.trim()!==q)return;
+      box.innerHTML=r.data.slice(0,8).map(n=>`<button class="row">${esc(n)}</button>`).join('')||'Nessun suggerimento.';
+      box.querySelectorAll('button').forEach(b=>b.onclick=()=>cerca(()=>named(b.textContent)));
+    },code?0:250);
+  };
+  $('nm').focus();
 }
 function voce(done){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  apri('<p id="st">Di\' il nome della carta in inglese…</p><button id="re">Ripeti</button>');
-  $('re').onclick=()=>voce(done);
-  if(!R)return $('st').textContent='Voce non supportata da questo browser.';
-  const r=new R();r.lang='en-US';
-  r.onresult=async e=>{const t=e.results[0][0].transcript;try{proponi(await named(t),done,()=>voce(done))}catch(x){$('st').textContent='Non ho trovato "'+t+'".'}};
-  r.onerror=()=>$('st').textContent='Non ho sentito. Tocca Ripeti.';
-  r.start();
+  apri('<button id="mic">🎤 Tocca per parlare, oppure tieni premuto</button><p id="st">Nome della carta in inglese.</p>');
+  const mic=$('mic'),st=$('st');
+  if(!R){mic.disabled=true;return st.textContent='Voce non supportata da questo browser.'}
+  let on=false,r,testo='',parziale='',da=0,fermando=false;
+  const chiudi=async()=>{
+    on=false;rec=null;mic.className='';mic.textContent='🎤 Riprova';
+    const t=(testo+' '+parziale).trim();
+    if(!t)return st.textContent='Non ho sentito nulla.';
+    st.textContent='Cerco "'+t+'"…';
+    try{const c=await named(t);if(st.isConnected)proponi(c,done,()=>voce(done))}catch(e){st.textContent='Non ho trovato "'+t+'".'}
+  };
+  const ascolta=()=>{
+    r=new R();r.lang='en-US';r.interimResults=true;
+    r.onresult=e=>{const x=e.results[e.results.length-1];if(x.isFinal){testo+=' '+x[0].transcript;parziale=''}else parziale=x[0].transcript;st.textContent=(testo+' '+parziale).trim()};
+    r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){on=false;st.textContent='Microfono non disponibile ('+e.error+').'}};
+    r.onend=()=>{
+      if(on&&!fermando)return ascolta();
+      if(fermando)chiudi();else{mic.className='';mic.textContent='🎤 Riprova';rec=null}
+    };
+    r.start();
+  };
+  const ferma=()=>{fermando=true;r.stop()};
+  mic.onpointerdown=e=>{
+    e.preventDefault();mic.setPointerCapture(e.pointerId);
+    if(on){da=0;return ferma()}
+    on=true;fermando=false;testo=parziale='';da=Date.now();
+    mic.className='on';mic.textContent='Ascolto… tocca per fermare';st.textContent='';
+    rec=()=>{on=false;r.abort()};
+    ascolta();
+  };
+  mic.onpointerup=mic.onpointercancel=()=>{if(on&&da&&Date.now()-da>600)ferma()};
+  mic.oncontextmenu=e=>e.preventDefault();
 }
 let ocr;
 async function scan(done){
-  apri('<div style="position:relative"><video id="v" autoplay playsinline muted style="width:100%;display:block"></video><div id="box" style="position:absolute;border:3px solid #6f6"></div></div><p><button id="shot">Scatta</button></p><p id="st">Riempi la cornice con la carta.</p>');
+  apri('<div style="position:relative"><video id="v" autoplay playsinline muted style="width:100%;display:block"></video><div id="box" style="position:absolute;border:3px solid #6f6"></div></div><p><button id="shot">Scatta</button> <button id="man">Scrivi il codice</button></p><p id="st">Metti nel riquadro solo le due righe del codice, in basso a sinistra sulla carta.</p>');
+  $('man').onclick=()=>scrivi(done);
   const v=$('v');let x,y,w,h;
   v.onloadedmetadata=()=>{
     const W=v.videoWidth,H=v.videoHeight;
-    h=Math.min(H*.9,W*.9*88/63);w=h*63/88;x=(W-w)/2;y=(H-h)/2;
+    w=W*.6;h=w/3.5;x=(W-w)/2;y=(H-h)/2;
     Object.assign($('box').style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
   };
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});v.srcObject=stream}
-  catch(e){return $('st').textContent='Fotocamera non disponibile: consenti l\'accesso.'}
+  catch(e){return $('st').textContent='Fotocamera non disponibile ('+e.name+').'}
   $('shot').onclick=async()=>{
-    const crop=(a,b,cw,ch)=>{const k=document.createElement('canvas');k.width=w*cw*2;k.height=h*ch*2;k.getContext('2d').drawImage(v,x+w*a,y+h*b,w*cw,h*ch,0,0,k.width,k.height);return k};
-    const top=crop(.06,.035,.72,.08),low=crop(.03,.91,.5,.08);
+    if(!w)return;
+    const k=document.createElement('canvas'),z=1200/w;k.width=1200;k.height=h*z;
+    const g=k.getContext('2d');
     $('st').textContent='Leggo…';$('shot').disabled=true;
+    let letto='';
     try{
       if(!window.Tesseract)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=no;document.head.append(t)});
       ocr??=await Tesseract.createWorker('eng');
-      const name=(await ocr.recognize(top)).data.text.trim(),code=(await ocr.recognize(low)).data.text;
-      const num=code.match(/(\d{1,4})\s*\/\s*\d+/)?.[1]||code.match(/\b[CURM]\s+(\d{1,4})/)?.[1];
-      const set=code.match(/\b([A-Z0-9]{3})\b\W*(EN|IT|DE|FR|ES|JA|PT)\b/)?.[1];
-      let c;
-      if(set&&num)c=await api(`https://api.scryfall.com/cards/${set.toLowerCase()}/${+num}`).catch(()=>null);
-      c??=await named(name);
-      proponi(c,done,()=>scan(done));
-    }catch(e){$('st').textContent='Non riconosciuta: più luce, carta dritta, e riprova.';$('shot').disabled=false}
+      for(const filtro of ['grayscale(1) invert(1) contrast(1.5)','grayscale(1) contrast(1.5)']){
+        g.filter=filtro;g.drawImage(v,x,y,w,h,0,0,k.width,k.height);
+        const t=(await ocr.recognize(k)).data.text.toUpperCase();letto+=t+' ';
+        const num=t.match(/(\d{1,4})\s*\/\s*\d+/)?.[1]||t.match(/\b[CURMLTS]\s*(\d{3,4})\b/)?.[1]||t.match(/\b(\d{3,4})\s*[CURMLTS]\b/)?.[1];
+        const set=t.match(/\b([A-Z0-9]{3})\b\W*(EN|IT|DE|FR|ES|JA|PT)\b/)?.[1];
+        if(!set||!num)continue;
+        const c=await api(`https://api.scryfall.com/cards/${set.toLowerCase()}/${+num}`).catch(()=>null);
+        if(c)return proponi(c,done,()=>scan(done));
+      }
+      $('st').textContent='Codice non riconosciuto. Ho letto: "'+letto.replace(/\s+/g,' ').trim()+'"';
+    }catch(e){$('st').textContent='Lettura non riuscita: '+(e.message||'lettore non caricato')}
+    $('shot').disabled=false;
   };
 }
 const serve=f=>cur?f(inFolder):alert('Entra prima in una cartella.');
 $('scan').onclick=()=>serve(scan);$('voce').onclick=()=>serve(voce);$('scrivi').onclick=()=>serve(scrivi);
+$('set').onclick=()=>serve(setCompleto);
+async function setCompleto(){
+  const dove=cur;
+  apri('<p><input id="sq" placeholder="Nome o sigla del set (in inglese)" style="width:100%"></p><p><select id="fin"><option value="n">Normali</option><option value="f">Foil</option><option value="b">Entrambe</option></select> <label><input type="checkbox" id="alt"> anche versioni alternative</label></p><p id="st">Carico i set…</p><div id="sug"></div>');
+  const st=$('st'),inp=$('sq');
+  let sets;
+  try{sets=(await api('https://api.scryfall.com/sets')).data.filter(x=>!x.digital&&x.card_count)}catch(e){return st.textContent='Set non caricati: controlla la connessione.'}
+  const lista=()=>{
+    const q=inp.value.trim().toLowerCase();
+    st.textContent='Scegli il set.';
+    $('sug').innerHTML=sets.filter(x=>!q||x.code===q||x.name.toLowerCase().includes(q)).slice(0,12).map(x=>`<button class="row" data-c="${x.code}"><span><b>${esc(x.name)}</b><span class="mute">${x.code.toUpperCase()}, ${x.card_count} stampe</span></span></button>`).join('');
+  };
+  inp.oninput=lista;lista();
+  $('sug').onclick=async e=>{
+    const code=e.target.closest('[data-c]')?.dataset.c;
+    if(!code||!confirm('Aggiungere il set '+code.toUpperCase()+' in "'+dove+'"?'))return;
+    const fin=$('fin').value,alt=$('alt').checked;
+    $('sug').innerHTML='';
+    try{
+      let url=`https://api.scryfall.com/cards/search?order=set&unique=${alt?'prints':'cards'}&q=e:${code}+game:paper`,all=[];
+      while(url){st.textContent='Scarico… '+all.length;const r=await api(url);all.push(...r.data);url=r.has_more&&r.next_page}
+      if(!st.isConnected)return;
+      const l=db.places[dove]??=[];let n=0;
+      for(const raw of all){
+        const c=slim(raw),ha=raw.finishes||[];
+        for(const f of [false,true]){
+          if(fin!=='b'&&f!==(fin==='f'))continue;
+          if(!ha.includes(f?'foil':'nonfoil'))continue;
+          const same=l.find(x=>x.id===c.id&&x.f===f);
+          same?same.q++:l.push({id:c.id,q:1,f});n++;
+        }
+      }
+      if(!l.length)delete db.places[dove];
+      save();menu(cur);st.textContent='Aggiunte '+n+' carte.';
+    }catch(err){st.textContent='Set non aggiunto: '+err.message}
+  };
+}
 
 function vendute(){
   const l=db.sold||[];
