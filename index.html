@@ -36,6 +36,24 @@ h1 span{background:linear-gradient(#fff3c4,#e3b64f 50%,#9a6a1f);-webkit-backgrou
 .back{background:#9b4a44;color:#fff;border:0}
 #mic{width:100%;padding:28px;font-size:18px;touch-action:none;user-select:none}
 #mic.on{background:#9b4a44;color:#fff}
+.r{border:2px solid;border-radius:12px;padding:8px;margin:8px 0;display:flex;gap:8px}
+.r img{width:56px;align-self:start;border-radius:4px}.r div{flex:1;min-width:0}.r select,.r input:not([type]){width:100%}
+.g{border-color:#2e9e5b}.o{border-color:#e08a1e}.x{border-color:#c0392b}
+.row.g,.row.o{border:2px solid}.row.g{border-color:#2e9e5b}.row.o{border-color:#e08a1e}
+:root{color-scheme:dark;--bg:#0e1320;--card:#19213280;--ink:#e8ecf6;--mute:#98a2b8;--acc:#5b8cff}
+body{padding-bottom:84px}
+dialog{background:#121929}
+button,input,select,textarea{border-color:#2c3a5c;background:#192132}
+.row{padding:10px 14px;margin:6px 0;border:1px solid #2c3a5c}.row i{font-size:22px}.row b{font-size:16px}
+.back{background:#9b4a44;border:0}
+.testa{display:flex;gap:10px;align-items:center}.testa h2{flex:1;margin:10px 0}
+.piu{width:36px;height:36px;padding:0;border-radius:50%;color:var(--acc)}
+#azioni{display:grid;grid-template-columns:1fr 1fr;gap:6px}#azioni b{grid-column:1/-1}
+#azioni button{background:#2f5fd0;margin:0}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#141c2e;border-top:1px solid #2c3a5c;z-index:2}
+#bar button{flex:1;border:0;border-radius:0;background:none;padding:8px 0;font-size:11px;min-width:0}
+#bar button i{display:block;font-style:normal;font-size:20px;height:26px}
+#bar .qui{color:var(--acc);box-shadow:inset 0 3px var(--acc)}
 </style>
 </head>
 <body>
@@ -44,24 +62,30 @@ h1 span{background:linear-gradient(#fff3c4,#e3b64f 50%,#9a6a1f);-webkit-backgrou
 <p id="msg" role="status"></p>
 <details>
 <summary>Importa lista o backup</summary>
-<input id="nome" placeholder="Nome del mazzo o raccoglitore">
+<label>Importa in <select id="dest"><option>Collezione</option><option>Mazzi</option><option>Wish List</option></select></label>
+<input id="nome" placeholder="Nome del mazzo o cartella (facoltativo)">
 <textarea id="lista" rows="6" placeholder="1 Sol Ring (TMC) 59"></textarea>
 <input type="file" id="file" accept=".txt">
 <button id="imp">Importa</button>
 <p><button id="exp">Salva backup</button> <label>Ripristina <input type="file" id="rip" accept=".json"></label></p>
 </details>
+<input id="cerca" placeholder="Cerca una carta">
 <nav id="nav"></nav>
-<p id="azioni"><button id="scan">Scansiona</button> <button id="voce">Voce</button> <button id="scrivi">Scrivi nome</button> <button id="set">Set completo</button></p>
+<p id="azioni"><b>Aggiungi carte</b><button id="scan">Scansiona</button> <button id="voce">Voce</button> <button id="scrivi">Scrivi nome</button> <button id="set">Set completo</button></p>
 <p><button id="agg">Aggiorna prezzi</button>
 <label class="mute">1 € in DKK <input id="cambio" type="number" step="0.01" style="width:80px"></label></p>
-<input id="cerca" placeholder="Cerca una carta">
+
+<p><label>Ordina per <select id="ord"><option value="n">Nome</option><option value="v">Valore</option><option value="q">Quantità</option><option value="p">Variazione prezzo</option><option value="m">Valore di mana</option><option value="d">Data di aggiunta</option></select></label> <button id="verso">↑</button> <button id="esporta">Esporta lista</button></p>
+<p><label>Raggruppa <select id="gruppo"><option value="">No</option><option value="rar">Rarità</option><option value="set">Set</option><option value="col">Colore</option><option value="type">Tipo</option></select></label> <button id="filtri">Filtri</button> <button id="visuale">Visuale</button> <button id="multi">Seleziona</button> <button id="lingua">IT / EN</button></p>
+<p id="massa" hidden><b id="quante"></b> <select id="verso_c"></select> <button id="sposta">Sposta</button></p>
 <div id="grid" class="grid"></div>
+<div id="bar"></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
 try{db=JSON.parse(localStorage.getItem('grimorio'))||db}catch(e){}
-const save=()=>{try{localStorage.setItem('grimorio',JSON.stringify(db))}catch(e){$('msg').textContent='Memoria piena o bloccata: salva un backup.'}};
+const save=()=>{Object.values(db.places).flat().forEach(r=>r.d??=Date.now());try{localStorage.setItem('grimorio',JSON.stringify(db))}catch(e){$('msg').textContent='Memoria piena o bloccata: salva un backup.'}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(url,body){
@@ -71,17 +95,19 @@ async function api(url,body){
   return r.json();
 }
 function slim(c){
-  const d={id:c.id,name:c.name,oid:c.oracle_id||c.card_faces[0].oracle_id,set:c.set,setName:c.set_name,num:c.collector_number,
-    img:(c.image_uris||c.card_faces?.[0].image_uris||{}).normal,eur:+c.prices.eur||0,foil:+c.prices.eur_foil||0};
+  const f=c.card_faces||[],eur=+c.prices.eur||0;
+  const d={id:c.id,name:c.name,oid:c.oracle_id||f[0].oracle_id,set:c.set,setName:c.set_name,num:c.collector_number,
+    img:(c.image_uris||f[0]?.image_uris||{}).normal,eur,foil:+c.prices.eur_foil||0,p0:db.cards[c.id]?.p0||eur,
+    col:c.colors||f[0]?.colors||[],ci:c.color_identity,type:c.type_line||'',text:c.oracle_text??f.map(x=>x.oracle_text).join(' '),
+    cmc:c.cmc||0,mc:c.mana_cost??f[0]?.mana_cost??'',rar:c.rarity,leg:Object.keys(c.legalities).filter(k=>c.legalities[k]==='legal')};
   db.cards[d.id]=d;return d;
 }
 const price=(c,f)=>f?c.foil:c.eur;
 const money=e=>e?`${e.toFixed(2).replace('.',',')} € (${(e*db.rate).toFixed(0)} kr)`:'prezzo n/d';
 
 async function importa(){
-  const n=$('nome').value.trim().replaceAll('/','-'),name=n?(cur||'Mazzi')+'/'+n:cur;
-  if(!name)return $('msg').textContent='Scrivi il nome del mazzo o raccoglitore.';
-  if(db.places[name]&&!confirm('Sostituire "'+name+'"?'))return;
+  const n=$('nome').value.trim().replaceAll('/','-'),base=$('dest').value,name=n?base+'/'+n:base;
+    if(n&&db.places[name]&&!confirm('Sostituire "'+name+'"?'))return;
   const rows=[],bad=[];
   for(const l of $('lista').value.split('\n').map(s=>s.trim())){
     if(!l||l.startsWith('//'))continue;
@@ -101,7 +127,7 @@ async function importa(){
       }
     }
   }catch(e){return $('msg').textContent='Importazione non riuscita: '+e.message+'. Controlla la connessione e riprova.'}
-  db.places[name]=out;save();menu(name);
+  db.places[name]=(n?[]:db.places[name]||[]).concat(out);save();menu(name);
   $('msg').textContent=bad.length?'Non trovate: '+bad.join(', '):'Importato.';
 }
 
@@ -109,18 +135,42 @@ function rows(){
   const v=cur;
   return Object.entries(db.places).filter(([p])=>v?p===v||p.startsWith(v+'/'):p!=='Wish List'&&!p.startsWith('Wish List/')).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]})));
 }
-function draw(){
-  const all=rows(),q=$('cerca').value.toLowerCase();
-  const sum=all.reduce((s,x)=>s+price(x.c,x.r.f)*x.r.q,0);
-  const n=all.reduce((s,x)=>s+x.r.q,0),nd=all.filter(x=>!price(x.c,x.r.f)).length;
-  $('tot').innerHTML=`<div class="valore"><span>Valore complessivo</span><b>${sum.toLocaleString('it-IT',{style:'currency',currency:'EUR'})}</b><span>${Math.round(sum*db.rate).toLocaleString('it-IT')} kr, ${n} carte${nd?`, ${nd} senza prezzo`:''}</span></div>`;
-  const groups={};
-  all.forEach(x=>(groups[x.c.oid]??=[]).push(x));
-  $('grid').innerHTML=!cur&&!q?'':Object.values(groups).filter(g=>g[0].c.name.toLowerCase().includes(q)).map(g=>{
-    const {c,r}=g[0],tot=g.reduce((s,x)=>s+x.r.q,0);
-    return `<div class="c" tabindex="0" data-o="${c.oid}"><img loading="lazy" src="${c.img}" alt="${esc(c.name)}"><b>${tot}× ${esc(c.name)}</b><div class="mute">${money(price(c,r.f))}</div></div>`;
-  }).join('')||'Nessuna carta: apri "Importa" qui sopra.';
+let F={},sel=null;
+const delta=c=>c.p0?(c.eur-c.p0)/c.p0*100:0;
+function passa({r,c}){
+  if(!Object.values(F).some(v=>v&&v.length))return true;
+  const col=F.col||[],m=F.modo||'inc',k=m==='cmd'?c.ci||[]:c.col||[];
+  const dentro=k.every(x=>col.includes(x)),tutti=col.every(x=>k.includes(x));
+  const parole=(t,q)=>!q||q.toLowerCase().split(/[ ,]+/).every(w=>(t||'').toLowerCase().includes(w));
+  const simboli=t=>(t.toUpperCase().match(/\d+|[A-Z]/g)||[]).sort().join();
+  const pr=price(c,r.f);
+  return(!F.leg||c.leg?.includes(F.leg))&&(!F.lang||(r.l||'en')===F.lang)&&
+    (!col.length||(m==='eq'?dentro&&tutti:m==='inc'?tutti:dentro))&&
+    parole(c.type,F.type)&&parole(c.text,F.text)&&
+    (!F.cmc||(F.cmc==='9'?c.cmc>=9:c.cmc==F.cmc))&&(!F.mc||simboli(c.mc||'')===simboli(F.mc))&&
+    (!F.set||c.set===F.set.toLowerCase()||c.setName.toLowerCase().includes(F.set.toLowerCase()))&&
+    (!F.rar||(F.rar==='special'?['special','bonus'].includes(c.rar):c.rar===F.rar))&&
+    (!F.val||(F.op==='>'?pr>+F.val:F.op==='<'?pr<+F.val:Math.abs(pr-F.val)<.005))&&
+    (!F.foil||r.f===(F.foil==='y'));
 }
+const chiavi={rar:c=>c.rar||'?',set:c=>c.setName,col:c=>!c.col?.length?'Incolore':c.col.length>1?'Multicolore':{W:'Bianco',U:'Blu',B:'Nero',R:'Rosso',G:'Verde'}[c.col[0]],type:c=>['Creature','Land','Instant','Sorcery','Artifact','Enchantment','Planeswalker'].find(t=>c.type?.includes(t))||'Altro'};
+function tessera(g){
+  const {c,r}=g[0],tot=g.reduce((s,x)=>s+x.r.q,0),v=db.view||{nome:1,eur:1,kr:1},p=price(c,r.f);
+  return `<div class="c ${sel?.has(c.oid)?'sel':''}" tabindex="0" data-o="${c.oid}"><img loading="lazy" src="${c.img}" alt="${esc(c.name)}"><b>${tot}×${v.nome?' '+esc(c.name):''}</b><div class="mute">${v.eur?(p?p.toFixed(2).replace('.',',')+' €':'n/d'):''}${v.kr&&p?' · '+(p*db.rate).toFixed(0)+' kr':''}${v.var?`<br>${delta(c)>0?'+':''}${delta(c).toFixed(1)}%`:''}${v.set?'<br>'+esc(c.setName):''}</div></div>`;
+}
+function draw(){
+  const all=rows(),q=$('cerca').value;
+  const sum=all.reduce((s,x)=>s+price(x.c,x.r.f)*x.r.q,0),n=all.reduce((s,x)=>s+x.r.q,0),nd=all.filter(x=>!price(x.c,x.r.f)).length;
+  $('tot').innerHTML=`<div class="valore"><span>Valore complessivo</span><b>${sum.toLocaleString('it-IT',{style:'currency',currency:'EUR'})}</b><span>${Math.round(sum*db.rate).toLocaleString('it-IT')} kr, ${n} carte${nd?`, ${nd} senza prezzo`:''}</span></div>`;
+  const attivi=Object.values(F).some(v=>v&&v.length),groups={},blocchi={},gr=$('gruppo').value;
+  all.filter(passa).forEach(x=>(groups[x.c.oid]??=[]).push(x));
+  ordinati(Object.values(groups).filter(g=>norm(g[0].c.name).includes(norm(q)))).forEach(g=>(blocchi[gr?chiavi[gr](g[0].c):'']??=[]).push(g));
+  $('grid').innerHTML=!cur&&!q&&!attivi&&!sel?'':Object.entries(blocchi).map(([t,l])=>(t?`<h2 style="grid-column:1/-1">${esc(t)}</h2>`:'')+l.map(tessera).join('')).join('')||'Nessuna carta da mostrare.';
+  $('filtri').textContent=attivi?'Filtri attivi':'Filtri';
+  $('massa').hidden=!sel;
+  if(sel){$('quante').textContent=sel.size+' selezionate';$('verso_c').innerHTML=folders().concat('Vendute').map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}
+}
+
 let cur='';
 function folders(){
   if(!db.v2){
@@ -136,19 +186,32 @@ function folders(){
   return [...all].sort();
 }
 const icone={Collezione:'📚',Mazzi:'🃏','Wish List':'⭐',Vendite:'💰'};
+const monete='<svg width="24" height="24" viewBox="0 0 24 24" fill="#e3b64f" stroke="#7a561c"><ellipse cx="9" cy="18" rx="7" ry="3"/><ellipse cx="9" cy="14" rx="7" ry="3"/><ellipse cx="9" cy="10" rx="7" ry="3"/><ellipse cx="16" cy="7" rx="7" ry="3"/></svg>';
+const titolo=p=>p==='Vendite'?'Trading Post':p;
+function barra(){
+  $('bar').innerHTML=[['','🏠','Home'],['Collezione','📚','Collezione'],['Mazzi','🃏','Mazzi'],['Wish List','⭐','Wish List'],['Vendite',monete,'Trading'],['#','🤝','Trade'],['%','🌐','Market']].map(([p,i,n])=>`<button data-b="${p}" class="${p===cur.split('/')[0]?'qui':''}"><i>${i}</i>${n}</button>`).join('');
+}
+$('bar').onclick=e=>{
+  const p=e.target.closest('button')?.dataset.b;
+  if(p===undefined)return;
+  $('cerca').value='';
+  if(p==='%')market();else if(p==='#'){ti=null;scambio()}else{menu(p);scrollTo(0,0)}
+};
 function riga(p){
   const l=Object.entries(db.places).filter(([k])=>k===p||k.startsWith(p+'/')).flatMap(([,v])=>v);
   const n=l.reduce((t,r)=>t+r.q,0),v=l.reduce((t,r)=>t+price(db.cards[r.id],r.f)*r.q,0),nome=p.split('/').pop();
-  return `<button class="row" data-p="${esc(p)}"><i>${icone[nome]||'📁'}</i><span><b>${esc(nome)}</b><span class="mute">${n} carte, ${v.toFixed(2)} €</span></span>›</button>`;
+  return `<button class="row" data-p="${esc(p)}"><i>${nome==='Vendite'?monete:icone[nome]||'📁'}</i><span><b>${esc(titolo(nome))}</b><span class="mute">${n} carte, ${v.toFixed(2)} €</span></span>›</button>`;
 }
 function menu(sel=''){
   cur=sel;
   const up=cur.split('/').slice(0,-1).join('/'),pre=cur?cur+'/':'';
   let sub=folders().filter(p=>p.startsWith(pre)&&!p.slice(pre.length).includes('/')&&p!==cur);
   if(!cur){const main=Object.keys(icone);sub=[...main,...sub.filter(p=>!main.includes(p)&&(p!=='Trade'||db.places.Trade?.length))]}
-  $('nav').innerHTML=(cur?`<button class="back" data-p="${esc(up)}">‹ Indietro</button><h2>${esc(cur)}</h2>`:'')+sub.map(riga).join('')+
-    (cur==='Vendite'?`<button class="row" data-sold><i>✅</i><span><b>Vendute</b><span class="mute">${(db.sold||[]).reduce((t,x)=>t+x.q,0)} carte, incasso ${(db.sold||[]).reduce((t,x)=>t+x.p*x.q,0).toFixed(2)} €</span></span>›</button>`:'')+(cur?'<button data-new>+ Cartella</button>':`<button class="row trade" data-trade><i>🤝</i><span><b>Trade</b><span class="mute">${(db.trades||[]).length} scambi salvati</span></span>›</button>`);
+  $('nav').innerHTML=(cur?`<div class="testa"><button class="back" data-p="${esc(up)}">‹ Indietro</button><h2>${esc(cur.split('/').map(titolo).join(' › '))}</h2><button class="piu" data-new aria-label="Nuova cartella">+</button></div>`:'')+
+    sub.filter(p=>!cur||p==='Vendite/In vendita').map(riga).join('')+
+    (cur==='Vendite'?`<button class="row" data-sold><i>${monete}</i><span><b>Vendute</b><span class="mute">${(db.sold||[]).reduce((t,x)=>t+x.q,0)} carte, incasso ${(db.sold||[]).reduce((t,x)=>t+x.p*x.q,0).toFixed(2)} €</span></span>›</button>`:'')+(cur?((l=>l.length?'<h2>Le mie cartelle</h2>'+l.map(riga).join(''):'')(sub.filter(p=>p!=='Vendite/In vendita'))):`<button class="row" data-market><i>🌐</i><span><b>Marketplace</b><span class="mute">Cosa offro, cosa cerco, condivisione</span></span>›</button><button class="row trade" data-trade><i>🤝</i><span><b>Trade</b><span class="mute">${(db.trades||[]).length} scambi salvati</span></span>›</button>`);
   $('azioni').hidden=!cur;
+  barra();
   draw();
 }
 $('nav').onclick=e=>{
@@ -156,6 +219,7 @@ $('nav').onclick=e=>{
   if(!t)return;
   if(t.dataset.p!==undefined)menu(t.dataset.p);
   if(t.dataset.sold!==undefined)vendute();
+  if(t.dataset.market!==undefined)market();
   if(t.dataset.trade!==undefined){ti=null;scambio()}
   if(t.dataset.new!==undefined){
     const n=prompt('Nome della nuova cartella')?.trim().replaceAll('/','-');
@@ -166,7 +230,8 @@ $('nav').onclick=e=>{
 function scheda(oid){
   const list=Object.entries(db.places).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]}))).filter(x=>x.c.oid===oid);
   $('dlg').innerHTML=`<button data-x>Chiudi</button><h2>${esc(list[0].c.name)}</h2>`+list.map((x,k)=>
-    `<p><b>${x.r.q}× in ${esc(x.p)}</b><br><span class="mute">${esc(x.c.setName)} #${esc(x.c.num)}${x.r.f?', foil':''}, ${money(price(x.c,x.r.f))} l'una</span><br><button data-e="${k}">Cambia edizione</button> <button data-s="${k}">Sposta 1 copia</button> <button data-v="${k}">Venduta</button> <button data-d="${k}">Rimuovi 1 copia</button></p>`).join('')+'<div id="ed"></div>';
+    `<p><b>${x.r.q}× in ${esc(x.p)}</b><br><span class="mute">${esc(x.c.setName)} #${esc(x.c.num)}${x.r.f?', foil':''}, ${money(price(x.c,x.r.f))} l'una</span><br><select data-l="${k}">${Object.entries(lingue).map(([v,n])=>`<option value="${v}" ${(x.r.l||'en')===v?'selected':''}>${n}</option>`).join('')}</select> <button data-e="${k}">Cambia edizione</button> <button data-s="${k}">Sposta 1 copia</button> <button data-v="${k}">Venduta</button> <button data-d="${k}">Rimuovi 1 copia</button></p>`).join('')+'<div id="ed"></div>';
+  $('dlg').onchange=e=>{const k=e.target.dataset.l;if(k){list[k].r.l=e.target.value;save();draw()}};
   $('dlg').onclick=e=>{
     const t=e.target;
     if(t.dataset.x!==undefined)$('dlg').close();
@@ -219,7 +284,7 @@ async function edizioni(x,oid){
 $('imp').onclick=importa;
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){$('lista').value=await f.text();$('nome').value||=f.name.replace(/\.txt$/,'')}};
 $('cerca').oninput=draw;
-$('grid').onclick=e=>{const o=e.target.closest('[data-o]')?.dataset.o;if(o)scheda(o)};
+$('grid').onclick=e=>{const o=e.target.closest('[data-o]')?.dataset.o;if(!o)return;if(!sel)return scheda(o);sel.has(o)?sel.delete(o):sel.add(o);const d=$('verso_c').value;draw();$('verso_c').value=d};
 $('cambio').value=db.rate;
 $('cambio').onchange=e=>{db.rate=+e.target.value||7.46;save();draw()};
 $('agg').onclick=async()=>{
@@ -266,41 +331,107 @@ function scrivi(done){
       if(q.length<3)return box.innerHTML='';
       const r=await api('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).catch(()=>null);
       if(!r||$('nm')?.value.trim()!==q)return;
-      box.innerHTML=r.data.slice(0,8).map(n=>`<button class="row">${esc(n)}</button>`).join('')||'Nessun suggerimento.';
+      let nomi=r.data;
+      if(!nomi.length)nomi=(await candidati(q)).map(c=>c.name);
+      box.innerHTML=ordina(q,nomi.map(name=>({name}))).slice(0,8).map(({name})=>`<button class="row ${norm(name)===norm(q)?'g':'o'}">${esc(name)}</button>`).join('')||'Nessun suggerimento.';
       box.querySelectorAll('button').forEach(b=>b.onclick=()=>cerca(()=>named(b.textContent)));
     },code?0:250);
   };
   $('nm').focus();
 }
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+function simile(a,b){
+  a=norm(a);b=norm(b.split(' // ')[0]);
+  let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}
+  return 1-p[b.length]/Math.max(a.length,b.length,1);
+}
+const ordina=(q,l)=>l.sort((a,b)=>simile(q,b.name)-simile(q,a.name));
+const cercaQ=q=>api('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)).then(r=>r.data).catch(()=>[]);
+async function candidati(t){
+  const code=t.replace(/\b([a-z]) (?=[a-z]\b)/gi,'$1').match(/^([a-z0-9]{3,5}) (\d+)$/i);
+  if(code){const c=await api(`https://api.scryfall.com/cards/${code[1].toLowerCase()}/${+code[2]}`).catch(()=>null);if(c)return[c]}
+  const l=[],f=await named(t).catch(()=>null);
+  if(f){l.push(f);if(simile(t,f.name)===1)return l}
+  const w=norm(t).split(' ').filter(x=>x.length>2);
+  if(w.length){
+    let r=await cercaQ(w.map(x=>'name:'+x).join(' or '));
+    if(!r.length)r=await cercaQ(w.map(x=>`name:/${x.slice(0,3)}/`).join(' or '));
+    l.push(...r.filter(c=>c.id!==f?.id));
+  }
+  return ordina(t,l).slice(0,8);
+}
+const numeri={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,uno:1,due:2,tre:3,quattro:4};
+async function riga_(testo){
+  const m=testo.trim().match(/^(\d+|[a-z]+) (.+)$/i),n=m&&(+m[1]||numeri[m[1].toLowerCase()]);
+  const q=n||1,t=n?m[2]:testo.trim(),opts=await candidati(t);
+  const sicura=opts[0]&&(simile(t,opts[0].name)>=.85||opts.length===1&&/\d/.test(t));
+  return{q,t,opts,i:0,f:false,s:!opts.length?'x':sicura?'g':'o'};
+}
+const img=c=>(c.image_uris||c.card_faces?.[0].image_uris||{}).small;
+function rivedi(items,done,altro){
+  const etichetta=c=>c.ed?`${c.set_name} #${c.collector_number}, ${c.prices.eur||'n/d'} €`:c.name;
+  apri('<h2>Controlla le carte</h2><p class="mute">Tocca il nome di una riga verde o arancione se è sbagliata.</p>'+items.map((x,k)=>{
+    const c=x.opts[x.i];
+    let h=`<div class="r ${x.s}">`+(c&&x.s!=='x'?`<img src="${img(c)}" alt="">`:'')+'<div>';
+    if(x.s==='x')h+=`Sentito: "${esc(x.t)}"<input data-t="${k}" value="${esc(x.t)}"><button data-a="cerca" data-k="${k}">Cerca</button> <button data-a="mic" data-k="${k}">🎤</button> <button data-a="via" data-k="${k}">✕</button>`;
+    else h+=`<b data-a="no" data-k="${k}">${esc(c.name)}</b>`+(x.opts.length>1&&(x.s==='o'||c.ed)?`<select data-s="${k}">${x.opts.map((o,i)=>`<option value="${i}" ${i===x.i?'selected':''}>${esc(etichetta(o))}</option>`).join('')}</select>`:`<div class="mute">${esc(c.set_name)}, ${c.prices.eur||'n/d'} €</div>`)+`<input type="number" min="1" data-q="${k}" value="${x.q}" style="width:64px"> <label><input type="checkbox" data-f="${k}" ${x.f?'checked':''}> foil</label> <button data-a="ed" data-k="${k}">Edizione</button>`;
+    return h+'</div></div>';
+  }).join('')+(altro?'<button id="altro">+ Altra</button> ':'')+'<button id="tutte">Aggiungi le carte valide</button>');
+  const di_nuovo=()=>rivedi(items,done,altro);
+  add.querySelectorAll('[data-s]').forEach(e=>e.onchange=()=>{const x=items[e.dataset.s];x.i=+e.value;if(x.opts[x.i].ed)x.opts=[x.opts[x.i]],x.i=0;di_nuovo()});
+  add.querySelectorAll('[data-q]').forEach(e=>e.onchange=()=>items[e.dataset.q].q=Math.max(1,parseInt(e.value)||1));
+  add.querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>items[e.dataset.f].f=e.checked);
+  add.querySelectorAll('[data-a]').forEach(e=>e.onclick=async()=>{
+    const k=+e.dataset.k,x=items[k],a=e.dataset.a;
+    if(a==='no')x.s='x';
+    if(a==='via')items.splice(k,1);
+    if(a==='cerca')items[k]=await riga_(add.querySelector(`[data-t="${k}"]`).value);
+    if(a==='mic')return ridetta(async t=>{items[k]=await riga_(t);di_nuovo()});
+    if(a==='ed'){
+      e.textContent='Carico…';
+      const p=await cercaQ(`oracleid:${x.opts[x.i].oracle_id||x.opts[x.i].card_faces[0].oracle_id} game:paper unique:prints`);
+      if(p.length){p.forEach(c=>c.ed=1);x.opts=p;x.i=0}
+    }
+    di_nuovo();
+  });
+  if(altro)$('altro').onclick=()=>altro(items);
+  $('tutte').onclick=()=>{
+    const ok=items.filter(x=>x.s!=='x');
+    if(ok.length<items.length&&!confirm('Le righe rosse non verranno aggiunte. Continuo?'))return;
+    ok.forEach(x=>{const c=slim(x.opts[x.i]);for(let n=0;n<x.q;n++)done(c,x.f)});
+    add.close();
+  };
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function ridetta(f){
+  if(!SR)return;
+  const r=new SR();r.lang='en-US';r.onresult=e=>f(e.results[0][0].transcript);r.start();
+}
 function voce(done){
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  apri('<button id="mic">🎤 Tocca per parlare, oppure tieni premuto</button><p id="st">Nome della carta in inglese.</p>');
+  apri('<button id="mic">🎤 Tocca per dettare, oppure tieni premuto</button><p id="st">Nomi in inglese o codici. Tra una carta e l\'altra dì "next" o fai una pausa.</p><div id="live"></div>');
   const mic=$('mic'),st=$('st');
-  if(!R){mic.disabled=true;return st.textContent='Voce non supportata da questo browser.'}
-  let on=false,r,testo='',parziale='',da=0,fermando=false;
-  const chiudi=async()=>{
-    on=false;rec=null;mic.className='';mic.textContent='🎤 Riprova';
-    const t=(testo+' '+parziale).trim();
-    if(!t)return st.textContent='Non ho sentito nulla.';
-    st.textContent='Cerco "'+t+'"…';
-    try{const c=await named(t);if(st.isConnected)proponi(c,done,()=>voce(done))}catch(e){st.textContent='Non ho trovato "'+t+'".'}
+  if(!SR){mic.disabled=true;return st.textContent='Voce non supportata da questo browser.'}
+  let on=false,r,da=0;const pezzi=[];
+  const fine=async()=>{
+    rec=null;mic.disabled=true;mic.className='';
+    if(!pezzi.length){mic.disabled=false;mic.textContent='🎤 Riprova';return}
+    const items=[];
+    for(const p of pezzi){st.textContent=`Cerco ${items.length+1} di ${pezzi.length}…`;items.push(await riga_(p));if(!st.isConnected)return}
+    rivedi(items,done);
   };
   const ascolta=()=>{
-    r=new R();r.lang='en-US';r.interimResults=true;
-    r.onresult=e=>{const x=e.results[e.results.length-1];if(x.isFinal){testo+=' '+x[0].transcript;parziale=''}else parziale=x[0].transcript;st.textContent=(testo+' '+parziale).trim()};
-    r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){on=false;st.textContent='Microfono non disponibile ('+e.error+').'}};
-    r.onend=()=>{
-      if(on&&!fermando)return ascolta();
-      if(fermando)chiudi();else{mic.className='';mic.textContent='🎤 Riprova';rec=null}
-    };
+    r=new SR();r.lang='en-US';
+    r.onresult=e=>{pezzi.push(...e.results[e.results.length-1][0].transcript.split(/\bnext\b/i).map(x=>x.trim().replace(/[.,]+$/,'')).filter(Boolean));$('live').innerHTML=pezzi.map(p=>`<div>${esc(p)}</div>`).join('')};
+    r.onerror=e=>{if(!['no-speech','aborted'].includes(e.error)){on=false;st.textContent='Microfono non disponibile ('+e.error+').'}};
+    r.onend=()=>on?ascolta():st.isConnected&&add.open&&fine();
     r.start();
   };
-  const ferma=()=>{fermando=true;r.stop()};
+  const ferma=()=>{on=false;r.stop()};
   mic.onpointerdown=e=>{
     e.preventDefault();mic.setPointerCapture(e.pointerId);
     if(on){da=0;return ferma()}
-    on=true;fermando=false;testo=parziale='';da=Date.now();
-    mic.className='on';mic.textContent='Ascolto… tocca per fermare';st.textContent='';
+    on=true;da=Date.now();mic.className='on';mic.textContent='Ascolto… tocca per fermare';
     rec=()=>{on=false;r.abort()};
     ascolta();
   };
@@ -308,38 +439,32 @@ function voce(done){
   mic.oncontextmenu=e=>e.preventDefault();
 }
 let ocr;
-async function scan(done){
-  apri('<div style="position:relative"><video id="v" autoplay playsinline muted style="width:100%;display:block"></video><div id="box" style="position:absolute;border:3px solid #6f6"></div></div><p><button id="shot">Scatta</button> <button id="man">Scrivi il codice</button></p><p id="st">Metti nel riquadro solo le due righe del codice, in basso a sinistra sulla carta.</p>');
-  $('man').onclick=()=>scrivi(done);
-  const v=$('v');let x,y,w,h;
-  v.onloadedmetadata=()=>{
-    const W=v.videoWidth,H=v.videoHeight;
-    w=W*.6;h=w/3.5;x=(W-w)/2;y=(H-h)/2;
-    Object.assign($('box').style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
-  };
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});v.srcObject=stream}
-  catch(e){return $('st').textContent='Fotocamera non disponibile ('+e.name+').'}
-  $('shot').onclick=async()=>{
-    if(!w)return;
-    const k=document.createElement('canvas'),z=1200/w;k.width=1200;k.height=h*z;
-    const g=k.getContext('2d');
-    $('st').textContent='Leggo…';$('shot').disabled=true;
-    let letto='';
+function scan(done,items=[]){
+  apri('<p>Fotografa una carta alla volta: riempi la foto con la carta, dritta, senza riflessi.</p><p><input type="file" id="foto" accept="image/*" capture="environment"></p><p id="st"></p>'+(items.length?'<button id="indietro">Torna all\'elenco</button>':''));
+  const lista=l=>rivedi(l,done,x=>scan(done,x));
+  if(items.length)$('indietro').onclick=()=>lista(items);
+  $('foto').onchange=async e=>{
+    const st=$('st'),file=e.target.files[0];
+    if(!file)return;
+    st.textContent='Leggo la foto…';
+    let testo='';
     try{
       if(!window.Tesseract)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=no;document.head.append(t)});
       ocr??=await Tesseract.createWorker('eng');
-      for(const filtro of ['grayscale(1) invert(1) contrast(1.5)','grayscale(1) contrast(1.5)']){
-        g.filter=filtro;g.drawImage(v,x,y,w,h,0,0,k.width,k.height);
-        const t=(await ocr.recognize(k)).data.text.toUpperCase();letto+=t+' ';
-        const num=t.match(/(\d{1,4})\s*\/\s*\d+/)?.[1]||t.match(/\b[CURMLTS]\s*(\d{3,4})\b/)?.[1]||t.match(/\b(\d{3,4})\s*[CURMLTS]\b/)?.[1];
-        const set=t.match(/\b([A-Z0-9]{3})\b\W*(EN|IT|DE|FR|ES|JA|PT)\b/)?.[1];
-        if(!set||!num)continue;
-        const c=await api(`https://api.scryfall.com/cards/${set.toLowerCase()}/${+num}`).catch(()=>null);
-        if(c)return proponi(c,done,()=>scan(done));
+      const im=await createImageBitmap(file),k=document.createElement('canvas'),z=Math.min(1,1800/Math.max(im.width,im.height));
+      k.width=im.width*z;k.height=im.height*z;
+      const g=k.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(im,0,0,k.width,k.height);
+      testo=(await ocr.recognize(k)).data.text;
+      const up=testo.toUpperCase(),num=up.match(/(\d{1,4})\s*\/\s*\d+/)?.[1]||up.match(/\b[CURM]\s*(\d{3,4})\b/)?.[1],set=up.match(/\b([A-Z0-9]{3})\b\W*(EN|IT|DE|FR|ES|JA|PT)\b/)?.[1];
+      let x;
+      if(set&&num){x=await riga_(set+' '+num);if(!x.opts.length)x=null}
+      if(!x)for(const l of testo.split('\n').map(l=>l.replace(/[^A-Za-z ,'-]/g,'').trim()).filter(l=>l.replace(/[^A-Za-z]/g,'').length>3).slice(0,3)){
+        const y=await riga_(l);
+        if(y.opts.length&&simile(l,y.opts[0].name)>.5){x=y;break}
       }
-      $('st').textContent='Codice non riconosciuto. Ho letto: "'+letto.replace(/\s+/g,' ').trim()+'"';
-    }catch(e){$('st').textContent='Lettura non riuscita: '+(e.message||'lettore non caricato')}
-    $('shot').disabled=false;
+      if(!x)return st.textContent='Carta non riconosciuta. Ho letto: "'+testo.replace(/\s+/g,' ').slice(0,200)+'"';
+      lista([...items,x]);
+    }catch(err){st.textContent='Lettura non riuscita: '+(err.message||'lettore non caricato')}
   };
 }
 const serve=f=>cur?f(inFolder):alert('Entra prima in una cartella.');
@@ -419,6 +544,90 @@ $('tr').onclick=e=>{
   if(d.r){const [i,k]=d.r.split(',');t.l[i].splice(k,1)}
   save();scambio();
 };
+let su=true;
+function ordinati(g){
+  const k=$('ord').value,val=x=>k==='q'?x.reduce((t,y)=>t+y.r.q,0):k==='d'?Math.max(...x.map(y=>y.r.d||0)):k==='m'?x[0].c.cmc||0:k==='p'?delta(x[0].c):price(x[0].c,x[0].r.f);
+  g.sort((a,b)=>k==='n'?a[0].c.name.localeCompare(b[0].c.name):val(a)-val(b));
+  return su?g:g.reverse();
+}
+$('ord').onchange=async()=>{await completa();draw()};
+$('verso').onclick=()=>{su=!su;$('verso').textContent=su?'↑':'↓';draw()};
+$('esporta').onclick=()=>{
+  const testo=arena=>rows().map(({r,c})=>`${r.q} ${c.name} (${c.set.toUpperCase()}) ${c.num}${r.f&&!arena?' *F*':''}`).join('\n');
+  apri(`<h2>Esporta ${esc(titolo(cur)||'tutto')}</h2><p><button id="mox">Moxfield</button> <button id="are">MTG Arena</button> <button id="cop">Copia</button></p><textarea id="out" rows="12" readonly></textarea>`);
+  $('out').value=testo(false);
+  $('mox').onclick=()=>$('out').value=testo(false);
+  $('are').onclick=()=>$('out').value=testo(true);
+  $('cop').onclick=()=>navigator.clipboard.writeText($('out').value).then(()=>$('cop').textContent='Copiata',()=>$('out').select());
+};
+function market(){
+  db.vis??={};
+  const dentro=(k,p)=>k===p||k.startsWith(p+'/');
+  const blocco=(titoloB,base)=>{
+    const l=Object.entries(db.places).filter(([k])=>dentro(k,base)).flatMap(([,v])=>v);
+    return `<h2>${titoloB} (${l.reduce((t,r)=>t+r.q,0)})</h2><p class="mute">${l.slice(0,20).map(r=>r.q+'× '+esc(db.cards[r.id].name)).join(', ')||'Ancora nessuna carta.'}${l.length>20?'…':''}</p>`+
+      [...new Set([base,...folders().filter(k=>dentro(k,base))])].map(k=>`<p>${esc(k.split('/').pop())} <select data-vis="${esc(k)}">${['Privata','Amici','Community'].map(o=>`<option ${db.vis[k]===o?'selected':''}>${o}</option>`).join('')}</select></p>`).join('');
+  };
+  apri('<h2>Marketplace</h2><p class="mute">Per ora nulla viene condiviso: le tue scelte si applicheranno quando ci saranno gli account.</p>'+blocco('Offro','Vendite/In vendita')+blocco('Cerco','Wish List')+
+    `<p><label>La mia zona <input id="zona" value="${esc(db.zona||'')}" placeholder="es. Aarhus"></label></p><p class="mute">Amici, incroci automatici e ricerca di venditori arrivano con gli account.</p>`);
+  add.querySelectorAll('[data-vis]').forEach(e=>e.onchange=()=>{db.vis[e.dataset.vis]=e.value;save()});
+  $('zona').onchange=e=>{db.zona=e.target.value.trim();save()};
+}
+const lingue={en:'English',it:'Italiano',fr:'Français',es:'Español',de:'Deutsch',ja:'日本語',x:'Altre'};
+const opz=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k===(v||'')?'selected':''}>${n}</option>`).join('');
+$('gruppo').onchange=async()=>{await completa();draw()};
+async function completa(){
+  const ids=[...new Set(Object.values(db.places).flat().map(r=>r.id))].filter(id=>!db.cards[id].type);
+  try{for(let i=0;i<ids.length;i+=75)(await api('https://api.scryfall.com/cards/collection',{identifiers:ids.slice(i,i+75).map(id=>({id}))})).data.forEach(slim);save()}
+  catch(e){$('msg').textContent='Dati delle carte non aggiornati: controlla la connessione.'}
+}
+$('filtri').onclick=()=>{
+  const sc=(id,et,o)=>`<p><label>${et} <select data-f="${id}">${opz(o,F[id])}</select></label></p>`,tx=(id,et)=>`<p><label>${et} <input data-f="${id}" value="${esc(F[id]||'')}"></label></p>`;
+  apri('<h2>Filtri avanzati</h2>'+sc('leg','Formato',{'':'Tutti',standard:'Standard',pioneer:'Pioneer',modern:'Modern',legacy:'Legacy',vintage:'Vintage',commander:'Commander',pauper:'Pauper'})+sc('lang','Lingua',{'':'Tutte',...lingue})+
+    '<p>Colori '+Object.entries({W:'Bianco',U:'Blu',B:'Nero',R:'Rosso',G:'Verde'}).map(([k,n])=>`<label><input type="checkbox" value="${k}" ${F.col?.includes(k)?'checked':''}> ${n}</label> `).join('')+'</p>'+
+    sc('modo','Modalità',{inc:'Includono questi',eq:'Esattamente questi',max:'Al massimo questi',cmd:'Colori del comandante'})+tx('type','Tipo (in inglese)')+tx('text','Testo (in inglese)')+
+    sc('cmc','Valore di mana',{'':'Tutti',0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:'9+'})+tx('mc','Costo esatto, es. 2RU')+tx('set','Set')+
+    sc('rar','Rarità',{'':'Tutte',mythic:'Mythic',rare:'Rare',uncommon:'Uncommon',common:'Common',special:'Special'})+sc('op','Prezzo',{'=':'Uguale a','>':'Maggiore di','<':'Minore di'})+tx('val','Euro')+sc('foil','Foil',{'':'Indifferente',y:'Sì',n:'No'})+
+    '<p><button id="appl">Applica</button> <button id="azz">Azzera</button></p><p id="st"></p>');
+  $('appl').onclick=async()=>{
+    F={col:[...add.querySelectorAll('input[type=checkbox]:checked')].map(e=>e.value)};
+    add.querySelectorAll('[data-f]').forEach(e=>F[e.dataset.f]=e.dataset.f==='val'?e.value.trim().replace(',','.'):e.value.trim());
+    if(F.modo==='inc'&&!F.col.length)F.modo='';if(!F.val)F.op='';
+    $('st').textContent='Applico…';await completa();add.close();draw();
+  };
+  $('azz').onclick=()=>{F={};add.close();draw()};
+};
+$('visuale').onclick=()=>{
+  db.view??={nome:1,eur:1,kr:1};
+  apri('<h2>Visuale</h2>'+Object.entries({nome:'Nome',eur:'Prezzo in euro',kr:'Prezzo in corone',var:'Variazione % da quando è salvata',set:'Set'}).map(([k,n])=>`<p><label><input type="checkbox" value="${k}" ${db.view[k]?'checked':''}> ${n}</label></p>`).join(''));
+  add.querySelectorAll('input').forEach(e=>e.onchange=()=>{db.view[e.value]=e.checked?1:0;save();draw()});
+};
+$('multi').onclick=()=>{sel=sel?null:new Set();$('multi').textContent=sel?'Fine':'Seleziona';draw()};
+$('sposta').onclick=()=>{
+  const to=$('verso_c').value,scelte=rows().filter(x=>sel.has(x.c.oid)&&passa(x)&&x.p!==to);
+  if(!scelte.length||!confirm(`Spostare ${scelte.length} righe selezionate?`))return;
+  for(const {p,r,c} of scelte){
+    db.places[p].splice(db.places[p].indexOf(r),1);
+    if(to==='Vendute')(db.sold??=[]).push({id:r.id,f:r.f,q:r.q,p:price(c,r.f),date:new Date().toLocaleDateString('it-IT'),from:p});
+    else(db.places[to]??=[]).push(r);
+  }
+  sel.clear();save();menu(cur);
+};
+if(db.lang==='en'){
+  const t='Il mio grimorio|My grimoire;Importa lista o backup|Import list or backup;Importa in|Import into;Nome del mazzo o cartella (facoltativo)|Deck or folder name (optional);Importa|Import;Salva backup|Save backup;Ripristina|Restore;Aggiorna prezzi|Update prices;Cerca una carta|Search a card;Aggiungi carte|Add cards;Scansiona|Scan;Voce|Voice;Scrivi nome|Type name;Set completo|Full set;Ordina per|Sort by;Nome|Name;Valore complessivo|Total value;Valore di mana|Mana value;Valore|Value;Quantità|Quantity;Variazione prezzo|Price change;Data di aggiunta|Date added;Esporta lista|Export list;Raggruppa|Group by;Rarità|Rarity;Colore|Color;Tipo|Type;Filtri attivi|Filters on;Filtri avanzati|Advanced filters;Filtri|Filters;Visuale|View;Seleziona|Select;Fine|Done;selezionate|selected;Sposta 1 copia|Move 1 copy;Sposta|Move;Collezione|Collection;Mazzi|Decks;Vendite|Sales;In vendita|For sale;Vendute|Sold;Carte costose|Expensive cards;Lingue non inglesi|Non-English;Economiche|Budget;Le mie cartelle|My folders;Indietro|Back;Cosa offro, cosa cerco, condivisione|What I offer, what I want, sharing;scambi salvati|saved trades;carte vendute|cards sold;carte|cards;incasso|earned;senza prezzo|without price;Chiudi|Close;Cambia edizione|Change printing;Edizione|Printing;Venduta|Sold;Rimuovi 1 copia|Remove 1 copy;Aggiungi le carte valide|Add valid cards;Aggiungi|Add;Riprova|Retry;Controlla le carte|Check the cards;Nuovo scambio|New trade;Scambio pari.|Even trade.;Differenza|Difference;Altra persona|Other person;Elimina|Delete;Privata|Private;Amici|Friends;Offro|I offer;Cerco|I want;La mia zona|My area;Copia|Copy;Tutti|All;Tutte|All;Formato|Format;Lingua|Language;Colori|Colors;Modalità|Mode;Includono questi|Including these;Esattamente questi|Exactly these;Al massimo questi|At most these;Colori del comandante|Commander colors;Testo (in inglese)|Text;Tipo (in inglese)|Type;Costo esatto, es. 2RU|Exact cost, e.g. 2RU;Prezzo in euro|Price in euro;Prezzo in corone|Price in kroner;Prezzo|Price;Uguale a|Equal to;Maggiore di|Greater than;Minore di|Less than;Indifferente|Any;Applica|Apply;Azzera|Reset;Bianco|White;Blu|Blue;Nero|Black;Rosso|Red;Verde|Green;Incolore|Colorless;Multicolore|Multicolor;Nessuna carta da mostrare.|No cards to show.;Tocca per dettare, oppure tieni premuto|Tap to dictate, or hold;Tocca per fermare|Tap to stop'.split(';').map(x=>x.split('|'));
+  const re=t.map(([a,b])=>[new RegExp('(?<![\\p{L}])'+a.replace(/[.()?]/g,'\\$&')+'(?![\\p{L}])','gu'),b]);
+  const tr=x=>re.reduce((v,[a,b])=>v.replace(a,b),x);
+  const passa_=n=>{
+    if(n.nodeType===3){if(!n.parentNode.closest?.('textarea,script,style')){const v=tr(n.data);if(v!==n.data)n.data=v}return}
+    if(n.nodeType!==1)return;
+    if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.setAttribute('value',n.textContent);
+    if(n.placeholder){const v=tr(n.placeholder);if(v!==n.placeholder)n.placeholder=v}
+    n.childNodes.forEach(passa_);
+  };
+  new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?passa_(m.target):m.addedNodes.forEach(passa_))).observe(document.body,{subtree:true,childList:true,characterData:true});
+  passa_(document.body);
+}
+$('lingua').onclick=()=>{db.lang=db.lang==='en'?'it':'en';save();location.reload()};
 menu();
 fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=DKK')
   .then(r=>r.json()).then(d=>{
