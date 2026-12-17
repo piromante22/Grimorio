@@ -64,6 +64,8 @@ button,input,select,textarea{border-color:#2c3a5c;background:#192132}
 .cop{display:flex;gap:2px}.cop img{width:44px;height:44px;object-fit:cover;object-position:50% 20%;border-radius:8px}
 .errore img{outline:3px solid #e5484d}.err{color:#ff7b7f;font-size:12px}
 #mazzo{border:1px solid #2c3a5c;border-radius:12px;padding:0 12px;margin:8px 0}
+#massa:not([hidden]){position:fixed;top:0;left:0;right:0;margin:0;padding:8px;background:#1b2744;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#massa button{padding:6px 10px}#massa.wl .col{display:none}
 </style>
 </head>
 <body>
@@ -77,7 +79,7 @@ button,input,select,textarea{border-color:#2c3a5c;background:#192132}
 <textarea id="lista" rows="6" placeholder="1 Sol Ring (TMC) 59"></textarea>
 <input type="file" id="file" accept=".txt">
 <button id="imp">Importa</button>
-<p><button id="exp">Salva backup</button> <label>Ripristina <input type="file" id="rip" accept=".json"></label></p>
+<p><button id="exp">Salva backup</button> <button id="annulla">Annulla ultima rimozione</button> <label>Ripristina <input type="file" id="rip" accept=".json"></label></p>
 </details>
 <input id="cerca" placeholder="Cerca una carta">
 <p id="cartelle" hidden></p>
@@ -88,7 +90,7 @@ button,input,select,textarea{border-color:#2c3a5c;background:#192132}
 
 <p><label>Ordina per <select id="ord"><option value="n">Nome</option><option value="v">Valore</option><option value="q">Quantità</option><option value="p">Variazione prezzo</option><option value="m">Valore di mana</option><option value="d">Data di aggiunta</option></select></label> <button id="verso">↑</button> <button id="esporta">Esporta lista</button></p>
 <p><label>Raggruppa <select id="gruppo"><option value="">No</option><option value="rar">Rarità</option><option value="set">Set</option><option value="col">Colore</option><option value="type">Tipo</option></select></label> <button id="filtri">Filtri</button> <button id="visuale">Visuale</button> <button id="multi">Seleziona</button> <button id="lingua">IT / EN</button></p>
-<p id="massa" hidden><b id="quante"></b> <button id="sposta">Sposta</button> <button id="manca">Mancante → Wish List</button> <button id="ho">Posseduta</button></p>
+<p id="massa" hidden><button id="esci" aria-label="Esci">✕</button><b id="quante"></b><button id="tutte_">Tutte</button><button id="sposta">Sposta</button><button id="wl" class="col">♡ Wish List</button><button id="manca" class="col">Mancante</button><button id="ho" class="col">Posseduta</button><button id="elim" class="no">Elimina</button></p>
 <div id="grid" class="grid"></div>
 <div id="bar"></div><div id="fab"><button id="bord" aria-label="Ordina">⇅</button><button id="bgr" aria-label="Raggruppa">▦</button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
@@ -175,14 +177,14 @@ function tessera(g){
 function draw(){
   const all=rows(),q=$('cerca').value;
   const mie=all.filter(x=>!x.r.m),sum=mie.reduce((s,x)=>s+price(x.c,x.r.f)*x.r.q,0),n=mie.reduce((s,x)=>s+x.r.q,0),nd=mie.filter(x=>!price(x.c,x.r.f)).length;
-  $('tot').innerHTML=`<div class="valore"><button id="ref" aria-label="Aggiorna prezzi">⟳</button><span>Valore complessivo</span><b>${sum.toLocaleString('it-IT',{style:'currency',currency:'EUR'})}</b><span>${Math.round(sum*db.rate).toLocaleString('it-IT')} kr, ${n} carte${nd?`, ${nd} senza prezzo`:''}</span></div>`;
+  $('tot').innerHTML=`<div class="valore"><button id="ref" aria-label="Aggiorna prezzi">⟳</button><span>${cur.startsWith('Wish List')?'Valore Wish List':'Valore complessivo'}</span><b>${sum.toLocaleString('it-IT',{style:'currency',currency:'EUR'})}</b><span>${Math.round(sum*db.rate).toLocaleString('it-IT')} kr, ${n} carte${nd?`, ${nd} senza prezzo`:''}</span></div>`;
   const attivi=Object.values(F).some(v=>v&&v.length),groups={},blocchi={},gr=$('gruppo').value;
   all.filter(passa).forEach(x=>(groups[chiave(x)]??=[]).push(x));
   legalita();
   ordinati(Object.values(groups).filter(g=>norm(g[0].c.name).includes(norm(q)))).forEach(g=>(blocchi[gr?chiavi[gr](g[0].c):'']??=[]).push(g));
   $('grid').innerHTML=!cur&&!q&&!attivi&&!sel?'':Object.entries(blocchi).map(([t,l])=>(t?`<h2 style="grid-column:1/-1">${esc(t)}</h2>`:'')+l.map(tessera).join('')).join('')||'Nessuna carta da mostrare.';
   $('filtri').textContent=attivi?'Filtri attivi':'Filtri';
-  $('massa').hidden=!sel;
+  $('massa').hidden=!sel;$('massa').classList.toggle('wl',cur.startsWith('Wish List'));
   if(sel){$('quante').textContent=sel.size+' selezionate';}
 }
 
@@ -207,6 +209,7 @@ function barra(){
   $('bar').innerHTML=[['','🏠','Home'],['Collezione','📚','Collezione'],['Mazzi','🃏','Mazzi'],['Wish List','⭐','Wish List'],['Vendite',monete,'Trading'],['#','🤝','Trade'],['%','🌐','Market']].map(([p,i,n])=>`<button data-b="${p}" class="${p===cur.split('/')[0]?'qui':''}"><i>${i}</i>${n}</button>`).join('');
 }
 $('bar').onclick=e=>{
+  esci();
   const p=e.target.closest('button')?.dataset.b;
   if(p===undefined)return;
   $('cerca').value='';
@@ -245,7 +248,7 @@ $('nav').onclick=e=>{
 };
 
 function scheda(oid){
-  const list=Object.entries(db.places).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]}))).filter(x=>(x.c.oid===oid||x.c.id===oid));
+  const list=Object.entries(db.places).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]}))).filter(x=>(x.c.oid===oid||x.c.id===oid)&&x.p.startsWith('Wish List')===cur.startsWith('Wish List'));
   $('dlg').innerHTML=`<button data-x>Chiudi</button> <button data-sel>Apri selezione</button><h2>${esc(list[0].c.name)}</h2>`+list.map((x,k)=>
     `<p><b>${x.r.q}× in ${esc(x.p)}</b><br><span class="mute">${esc(x.c.setName)} #${esc(x.c.num)}${x.r.f?', foil':''}, ${money(price(x.c,x.r.f))} l'una</span><br><select data-l="${k}">${Object.entries(lingue).map(([v,n])=>`<option value="${v}" ${(x.r.l||'en')===v?'selected':''}>${n}</option>`).join('')}</select> <button data-e="${k}">Cambia edizione</button> <button data-s="${k}">Sposta 1 copia</button> <button data-v="${k}">Venduta</button> <button data-d="${k}">Rimuovi 1 copia</button></p>`).join('')+'<div id="ed"></div>';
   $('dlg').onchange=e=>{const k=e.target.dataset.l;if(k){list[k].r.l=e.target.value;save();draw()}};
@@ -255,8 +258,10 @@ function scheda(oid){
     if(t.dataset.sel!==undefined){$('dlg').close();if(!sel?.has(oid))seleziona(oid)}
     if(t.dataset.d){
       const x=list[t.dataset.d];
+      if(!confirm('Rimuovere 1 copia da "'+x.p+'"?'))return;
+      copia();
       if(--x.r.q===0)db.places[x.p].splice(x.i,1);
-      save();menu(cur);list.length===1&&!x.r.q?$('dlg').close():scheda(oid);
+      save();menu(cur);$('dlg').close();
     }
     if(t.dataset.v){
       const x=list[t.dataset.v],a=prompt('A quanto hai venduto 1 copia? (euro)',price(x.c,x.r.f).toFixed(2));
@@ -271,8 +276,9 @@ function scheda(oid){
     if(t.dataset.s){
       const x=list[t.dataset.s],to=prompt('Sposta in quale mazzo o raccoglitore?\n'+folders().join(', '))?.trim();
       if(!to||to===x.p)return;
-      const dest=(db.places[to]??=[]),same=dest.find(r=>r.id===x.r.id&&r.f===x.r.f);
+      copia();const dest=(db.places[to]??=[]),same=dest.find(r=>r.id===x.r.id&&r.f===x.r.f);
       same?same.q++:dest.push({...x.r,q:1});
+      if(to.startsWith('Wish List')&&!x.p.startsWith('Wish List'))x.r.q++;
       if(--x.r.q===0)db.places[x.p].splice(x.i,1);
       save();menu(cur);scheda(oid);
     }
@@ -303,15 +309,26 @@ $('imp').onclick=importa;
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){$('lista').value=await f.text();$('nome').value||=f.name.replace(/\.txt$/,'')}};
 $('cerca').oninput=draw;
 const copie=o=>rows().filter(x=>chiave(x)===o).reduce((t,x)=>t+x.r.q,0);
-let timer,lungo=false,px,py;
-function seleziona(o){sel??=new Map();sel.has(o)?sel.delete(o):sel.set(o,copie(o));$('multi').textContent='Fine';draw()}
-$('grid').onpointerdown=e=>{
-  const o=e.target.closest('[data-o]')?.dataset.o;lungo=false;px=e.clientX;py=e.clientY;
-  if(o)timer=setTimeout(()=>{lungo=true;navigator.vibrate?.(40);seleziona(o)},1500);
-};
-$('grid').onpointerup=$('grid').onpointercancel=()=>clearTimeout(timer);
-$('grid').onpointermove=e=>{if(Math.hypot(e.clientX-px,e.clientY-py)>12)clearTimeout(timer)};
-$('grid').oncontextmenu=e=>e.preventDefault();
+let lungo=false;
+function premuto(el,trova,azione){
+  let t,x,y,k,fatto;
+  const via=()=>clearTimeout(t),fai=()=>{via();if(k&&!fatto){fatto=true;navigator.vibrate?.(40);azione(k)}};
+  el.addEventListener('touchstart',e=>{lungo=tenuto=fatto=false;k=trova(e);x=e.touches[0].clientX;y=e.touches[0].clientY;via();t=setTimeout(fai,550)},{passive:true});
+  el.addEventListener('touchmove',e=>{if(Math.hypot(e.touches[0].clientX-x,e.touches[0].clientY-y)>12){k=null;via()}},{passive:true});
+  el.addEventListener('touchend',via);
+  el.oncontextmenu=e=>{e.preventDefault();k??=trova(e);fai()};
+}
+function seleziona(o){
+  if(!sel){sel=new Map();globalThis.history?.pushState({s:1},'')}
+  sel.has(o)?sel.delete(o):sel.set(o,copie(o));
+  if(!sel.size)return esci();
+  $('multi').textContent='Fine';draw();
+}
+function esci(daIndietro){
+  if(!sel)return;
+  sel=null;$('multi').textContent='Seleziona';draw();
+  if(daIndietro!==true&&globalThis.history?.state?.s)history.back();
+}
 $('grid').onclick=e=>{const o=e.target.closest('[data-o]')?.dataset.o;if(!o||lungo){lungo=false;return}sel?seleziona(o):scheda(o)};
 $('cambio').value=db.rate;
 $('cambio').onchange=e=>{db.rate=+e.target.value||7.46;save();draw()};
@@ -679,11 +696,14 @@ function destinazione(p){
 function sposta(to){
   const n=[...sel.values()].reduce((a,b)=>a+b,0);
   if(!confirm(`Spostare ${n} carte in ${to}?`))return;
+  copia();
   for(const [o,q] of sel){
     let resta=q;
     for(const {p,r,c} of rows().filter(x=>chiave(x)===o&&x.p!==to)){
       const k=Math.min(r.q,resta);if(!k)break;
-      resta-=k;r.q-=k;
+      resta-=k;
+      if(to.startsWith('Wish List')&&!p.startsWith('Wish List')){(db.places[to]??=[]).push({id:r.id,f:r.f,l:r.l,q:k});continue}
+      r.q-=k;
       if(!r.q)db.places[p].splice(db.places[p].indexOf(r),1);
       if(to==='Vendute')(db.sold??=[]).push({id:r.id,f:r.f,q:k,p:price(c,r.f),date:new Date().toLocaleDateString('it-IT'),from:p});
       else(db.places[to]??=[]).push({...r,q:k});
@@ -714,10 +734,11 @@ function posseduta(r){
   if(i>=0)w.splice(i,1);
 }
 function segna(manca){
+  copia();
   if(!sel?.size||manca&&!confirm('Segnare le carte selezionate come mancanti? Non saranno più contate tra le possedute.'))return;
   for(const {r} of rows().filter(x=>sel.has(chiave(x))&&!x.p.startsWith('Wish List'))){
     if(!manca){if(r.m)posseduta(r);continue}
-    r.m=1;r.q=1;
+    r.m=1;
     const w=db.places['Wish List']??=[];
     if(!w.some(x=>x.id===r.id&&x.f===r.f))w.push({id:r.id,q:1,f:r.f,l:r.l,auto:1});
   }
@@ -754,9 +775,7 @@ function spostaCartelle(to){
 }
 const cartellaSu=e=>{const p=e.target.closest('[data-p]:not(.back)')?.dataset.p;return p&&!fisse.includes(p)?p:null};
 function scegli(p){cart??=new Set();cart.has(p)?cart.delete(p):cart.add(p);if(!cart.size)cart=null;barraCartelle()}
-$('nav').onpointerdown=e=>{const p=cartellaSu(e);tenuto=false;if(p)premi=setTimeout(()=>{tenuto=true;navigator.vibrate?.(40);scegli(p)},1200)};
-$('nav').onpointerup=$('nav').onpointercancel=$('nav').onpointerleave=()=>clearTimeout(premi);
-$('nav').oncontextmenu=e=>e.preventDefault();
+premuto($('nav'),cartellaSu,p=>{tenuto=true;scegli(p)});
 const apriMenu=$('nav').onclick;
 $('nav').onclick=e=>{const p=cartellaSu(e);if(tenuto){tenuto=false;return}if(cart&&p)return scegli(p);apriMenu(e);barraCartelle()};
 $('tot').onclick=async e=>{if(e.target.closest('#ref'))await $('agg').onclick()};
@@ -846,6 +865,30 @@ function legalita(){
     lista();
   };
 }
+premuto($('grid'),e=>e.target.closest('[data-o]')?.dataset.o,o=>{lungo=true;if(!sel?.has(o))seleziona(o)});
+window.onpopstate=()=>esci(true);
+$('esci').onclick=()=>esci();
+$('multi').onclick=()=>{if(sel)return esci();globalThis.history?.pushState({s:1},'');sel=new Map();$('multi').textContent='Fine';draw()};
+function copia(){try{localStorage.setItem('grimorio_prima',JSON.stringify(db))}catch(e){}}
+const scelte=()=>rows().filter(x=>sel.has(chiave(x))&&passa(x));
+$('tutte_').onclick=()=>{rows().filter(x=>passa(x)&&norm(x.c.name).includes(norm($('cerca').value))).forEach(x=>sel.set(chiave(x),copie(chiave(x))));draw()};
+$('wl').onclick=()=>{
+  if(!sel?.size)return;
+  copia();const w=db.places['Wish List']??=[];
+  for(const {r} of scelte())if(!w.some(x=>x.id===r.id&&x.f===r.f))w.push({id:r.id,q:1,f:r.f,l:r.l});
+  save();esci();menu(cur);$('msg').textContent='Aggiunte alla Wish List. La Collezione è invariata.';
+};
+$('elim').onclick=()=>{
+  if(!sel?.size||!confirm(`Eliminare ${sel.size} carte da "${cur||'tutte le cartelle possedute'}"? Le altre sezioni non cambiano.`))return;
+  copia();
+  for(const {p,r} of scelte())db.places[p].splice(db.places[p].indexOf(r),1);
+  save();esci();menu(cur);
+};
+$('annulla').onclick=()=>{
+  let d;try{d=JSON.parse(localStorage.getItem('grimorio_prima'))}catch(e){}
+  if(!d)return $('msg').textContent='Niente da annullare.';
+  if(confirm('Tornare a com\'era prima dell\'ultima rimozione o spostamento? Perderai anche le modifiche fatte dopo.')){db=d;save();menu(cur);$('msg').textContent='Ripristinato.'}
+};
 menu();
 fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=DKK')
   .then(r=>r.json()).then(d=>{
