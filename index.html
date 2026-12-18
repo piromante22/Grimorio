@@ -87,6 +87,8 @@ h1{text-align:left;padding:18px 14px;min-height:64px;background:linear-gradient(
 .chip{border-radius:20px;padding:6px 14px}.chip.on{background:#e3b64f;color:#1a1405;border:0}
 .wide{width:100%;height:100px}
 h3{margin:12px 0 4px;font-size:14px;color:var(--mute)}
+#barra{grid-column:1/-1;display:flex;gap:6px}#barra input{flex:1;min-width:0;padding:10px}#bsug{grid-column:1/-1}
+#bsug .row{margin:4px 0}#cartelle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;background:#1b2744;padding:8px;z-index:3}
 </style>
 </head>
 <body>
@@ -105,7 +107,7 @@ h3{margin:12px 0 4px;font-size:14px;color:var(--mute)}
 <input id="cerca" placeholder="Cerca una carta">
 <p id="cartelle" hidden></p>
 <nav id="nav"></nav><div id="mazzo" hidden></div>
-<p id="azioni"><b>Aggiungi carte</b><button id="scan">Scansiona</button> <button id="voce">Voce</button> <button id="scrivi">Scrivi nome</button> <button id="set">Set completo</button> <button id="impq">Importa lista</button></p>
+<div id="azioni"><b>Aggiungi carte</b><div id="barra"><input id="bq" placeholder="Nome o codice, es. ACR 49" autocomplete="off"><button id="voce" aria-label="Voce">🎤</button><button id="scan" aria-label="Foto">📷</button></div><div id="bsug"></div><button id="set">Set completo</button><button id="impq">Importa lista</button><button id="scrivi" hidden>Scrivi nome</button></div>
 <p><button id="agg">Aggiorna prezzi</button>
 <label class="mute">1 € in DKK <input id="cambio" type="number" step="0.01" style="width:80px"></label></p>
 
@@ -114,7 +116,7 @@ h3{margin:12px 0 4px;font-size:14px;color:var(--mute)}
 <div id="grid" class="grid"></div>
 <div id="bar"></div><div id="fab"><button id="bord" aria-label="Ordina">⇅</button><button id="bgr" aria-label="Raggruppa">▦</button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
-<p id="ver" class="mute" style="text-align:center;margin:24px 0">Cyclonic Trade · versione 9 · grafica con immagini</p>
+<p id="ver" class="mute" style="text-align:center;margin:24px 0">Cyclonic Trade · versione 10 · importazione, cartelle e ricerca</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -152,9 +154,20 @@ function parseCsv(t){
   }
   return out;
 }
+let importando=false;
 async function importa(){
+  if(importando)return;
+  importando=true;$('imp').disabled=true;
+  try{await importa_()}finally{importando=false;$('imp').disabled=false}
+}
+const unisci=l=>{const m=new Map();for(const r of l){const k=[r.id,r.f,r.cond,r.l,r.m].join('|'),x=m.get(k);x?x.q+=r.q:m.set(k,{...r})}return[...m.values()]};
+function chiedi(msg){return new Promise(res=>{
+  apri(`<h2>Cartella già piena</h2><p>${esc(msg)}</p><button class="row" data-r="sostituisci">Sostituisci con la lista importata</button><button class="row" data-r="aggiungi">Aggiungi alle carte esistenti</button><button class="row" data-r="">Annulla</button>`);
+  add.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{res(b.dataset.r);add.close()});
+  add.addEventListener('close',()=>res(null),{once:true});
+})}
+async function importa_(){
   const n=$('nome').value.trim().replaceAll('/','-'),base=$('dest').value==='@'?cur:$('dest').value,name=n?base+'/'+n:base;
-    if(n&&db.places[name]&&!confirm('Sostituire "'+name+'"?'))return;
   const rows=[],bad=[];
   const csv=parseCsv($('lista').value);
   if(csv)rows.push(...csv);
@@ -176,7 +189,9 @@ async function importa(){
       }
     }
   }catch(e){return $('msg').textContent='Importazione non riuscita: '+e.message+'. Controlla la connessione e riprova.'}
-  db.places[name]=(n?[]:db.places[name]||[]).concat(out);save();menu(name);
+  const ex=db.places[name]||[];let modo='sostituisci';
+  if(ex.length){modo=await chiedi(`"${name}" contiene già ${ex.reduce((t,r)=>t+r.q,0)} carte.`);if(!modo)return $('msg').textContent='Importazione annullata.'}
+  copia();db.places[name]=unisci(modo==='aggiungi'?ex.concat(out):out);save();menu(name);
   $('msg').textContent=bad.length?'Non trovate: '+bad.join(', '):'Importato.';
 }
 
@@ -222,8 +237,8 @@ function draw(){
   all.filter(passa).forEach(x=>(groups[chiave(x)]??=[]).push(x));
   legalita();
   ordinati(Object.values(groups).filter(g=>norm(g[0].c.name).includes(norm(q)))).forEach(g=>(blocchi[gr?chiavi[gr](g[0].c):'']??=[]).push(g));
-  $('grid').innerHTML=!cur&&!q&&!attivi&&!sel?'':Object.entries(blocchi).map(([t,l])=>(t?`<h2 style="grid-column:1/-1">${esc(t)}</h2>`:'')+l.map(cur.startsWith('Wish List')?rigaW:tessera).join('')).join('')||'Nessuna carta da mostrare.';
-  $('grid').className=cur.startsWith('Wish List')?'':'grid';
+  $('grid').innerHTML=!cur&&q.trim()&&!attivi&&!sel?ricercaHome(q):!cur&&!q&&!attivi&&!sel?'':Object.entries(blocchi).map(([t,l])=>(t?`<h2 style="grid-column:1/-1">${esc(t)}</h2>`:'')+l.map(cur.startsWith('Wish List')?rigaW:tessera).join('')).join('')||'Nessuna carta da mostrare.';
+  $('grid').className=cur.startsWith('Wish List')||(!cur&&q.trim())?'':'grid';
   $('filtri').textContent=attivi?'Filtri attivi':'Filtri';
   $('massa').hidden=!sel;$('massa').classList.toggle('wl',cur.startsWith('Wish List'));
   if(sel){$('quante').textContent=sel.size+' selezionate';}
@@ -284,6 +299,7 @@ function menu(sel='',indietro){
   cur=sel;
   if(!indietro&&percorso!==null&&percorso!==sel)globalThis.history?.pushState({p:sel},'');
   percorso=sel;
+  $('cerca').placeholder=sel?'Cerca in questa cartella':'Cerca una carta in tutte le liste';
   $('dest').innerHTML=(cur?`<option value="@">Qui: ${esc(titolo(cur))}</option>`:'')+['Collezione','Mazzi','Wish List','Trade binder'].map(o=>`<option>${o}</option>`).join('');
   const up=cur.split('/').slice(0,-1).join('/'),pre=cur?cur+'/':'';
   let sub=folders().filter(p=>p.startsWith(pre)&&!p.slice(pre.length).includes('/')&&p!==cur);
@@ -399,6 +415,8 @@ function esci(daIndietro){
   if(daIndietro!==true&&globalThis.history?.state?.s)history.back();
 }
 $('grid').onclick=e=>{
+  const pp=e.target.closest('[data-pp]')?.dataset.pp;
+  if(pp){$('cerca').value='';return menu(pp)}
   const st=e.target.closest('[data-star]')?.dataset.star;
   if(st){const l=rows().filter(x=>chiave(x)===st),on=!l.some(x=>x.r.pri);l.forEach(x=>x.r.pri=on);save();return draw()}
   const o=e.target.closest('[data-o]')?.dataset.o;if(!o||lungo){lungo=false;return}sel?seleziona(o):scheda(o)};
@@ -829,14 +847,31 @@ function segna(manca){
 }
 $('manca').onclick=()=>segna(true);
 $('ho').onclick=()=>segna(false);
-const fisse=['Collezione','Mazzi','Wish List','Vendite','Vendite/In vendita','Trade'];
+const fisse=['Collezione','Mazzi','Wish List','Trade binder','Vendite','Vendite/In vendita','Trade'];
 function barraCartelle(){
   $('nav').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('scelta',!!cart?.has(b.dataset.p)));
   $('cartelle').hidden=!cart;
-  $('cartelle').innerHTML=cart?`<b>${cart.size} cartelle</b> <button id="cm">Sposta</button> <button id="cx">Annulla</button>`:'';
+  $('cartelle').innerHTML=cart?`<b>${cart.size} cartelle</b> <button id="cm">Sposta</button> ${cart.size===1?'<button id="cr">Rinomina</button> ':''}<button id="ce" class="no">Elimina</button> <button id="cx">Annulla</button>`:'';
   if(!cart)return;
   $('cx').onclick=()=>{cart=null;barraCartelle()};
   $('cm').onclick=()=>{arriva=spostaCartelle;destinazione('')};
+  if(cart.size===1)$('cr').onclick=()=>{
+    const a=[...cart][0],n=prompt('Nuovo nome della cartella',a.split('/').pop())?.trim().replaceAll('/','-');
+    if(!n||n===a.split('/').pop())return;
+    const b=a.split('/').slice(0,-1).concat(n).join('/');
+    if(folders().includes(b))return alert('Esiste già una cartella con questo nome.');
+    copia();muovi(a,b);cart=null;save();menu(cur);barraCartelle();
+  };
+  $('ce').onclick=()=>{
+    const l=[...cart],dentro=k=>l.some(a=>k===a||k.startsWith(a+'/')),n=Object.entries(db.places).filter(([k])=>dentro(k)).flatMap(([,v])=>v).reduce((t,r)=>t+r.q,0);
+    if(!confirm(`Eliminare ${l.length} cartelle e le ${n} carte che contengono?`))return;
+    if(!confirm(`Sei davvero sicuro? Stai per eliminare: ${l.join(', ')}. Le carte verranno rimosse da qui.`))return;
+    copia();
+    for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{}])for(const k of Object.keys(o))if(dentro(k))delete o[k];
+    db.folders=(db.folders||[]).filter(k=>!dentro(k));
+    const resta=dentro(cur)?'':cur;
+    cart=null;save();menu(resta);barraCartelle();$('msg').textContent='Cartelle eliminate. Puoi tornare indietro con "Annulla ultima rimozione".';
+  };
 }
 function spostaCartelle(to){
   const scelte=[...cart].filter(a=>![...cart].some(b=>a.startsWith(b+'/')));
@@ -937,7 +972,9 @@ function legalita(){
       h+='<p class="mute">Liste di legalità fornite da Scryfall.</p>';
     }
   }
+  h+='<p><button id="dop">Sistema doppioni</button></p>';
   box.innerHTML=h;
+  $('dop').onclick=doppioni;
   $('fmt').onchange=e=>imposta({fmt:e.target.value});
   if($('scmd'))$('scmd').onclick=async()=>{
     await completa();
@@ -977,6 +1014,53 @@ $('annulla').onclick=()=>{
   if(!d)return $('msg').textContent='Niente da annullare.';
   if(confirm('Tornare a com\'era prima dell\'ultima rimozione o spostamento? Perderai anche le modifiche fatte dopo.')){db=d;save();menu(cur);$('msg').textContent='Ripristinato.'}
 };
+let tb;
+$('bq').oninput=()=>{
+  clearTimeout(tb);
+  const q=$('bq').value.trim(),bs=$('bsug'),code=q.match(/^([a-z0-9]{3,5})\s+(\d+)$/i);
+  if(q.length<3)return bs.innerHTML='';
+  tb=setTimeout(async()=>{
+    const apriC=get=>get().then(c=>proponi(c,inFolder,()=>{add.close();$('bq').value='';bs.innerHTML=''}),()=>bs.textContent='Carta non trovata.');
+    if(code){bs.innerHTML='<button class="row">Cerca il codice '+esc(q.toUpperCase())+'</button>';bs.firstChild.onclick=()=>apriC(()=>api(`https://api.scryfall.com/cards/${code[1].toLowerCase()}/${+code[2]}`));return}
+    const r=await api('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).catch(()=>null);
+    if(!r||$('bq').value.trim()!==q)return;
+    let nomi=r.data;if(!nomi.length)nomi=(await candidati(q)).map(c=>c.name);
+    bs.innerHTML=ordina(q,nomi.map(name=>({name}))).slice(0,6).map(({name})=>`<button class="row ${norm(name)===norm(q)?'g':'o'}">${esc(name)}</button>`).join('')||'Nessun suggerimento.';
+    bs.querySelectorAll('button').forEach(b=>b.onclick=()=>apriC(()=>named(b.textContent)));
+  },250);
+};
+$('bq').onfocus=()=>{if(!cur)alert('Entra prima in una cartella.')};
+function ricercaHome(q){
+  const g={};
+  for(const [p,l] of Object.entries(db.places))for(const r of l){
+    const c=db.cards[r.id];
+    if(!c||!norm(c.name).includes(norm(q)))continue;
+    const e=g[c.oid]??={c,posti:{}};e.posti[p]=(e.posti[p]||0)+r.q;
+  }
+  return Object.values(g).sort((a,b)=>a.c.name.localeCompare(b.c.name)).slice(0,40).map(({c,posti})=>`<div class="wrow"><img src="${c.img}" alt=""><div><b>${esc(c.name)}</b><div>${Object.entries(posti).map(([p,n])=>`<button class="chip" data-pp="${esc(p)}">${esc(p.split('/').map(titolo).join(' › '))} ×${n}</button>`).join(' ')}</div></div></div>`).join('')||'Nessuna carta trovata.';
+}
+function muovi(a,b){
+  folders();
+  const nuovo=k=>k===a||k.startsWith(a+'/')?b+k.slice(a.length):k;
+  db.folders=[...new Set(db.folders.map(nuovo))];
+  for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{}])for(const k of Object.keys(o)){const n=nuovo(k);if(n===k)continue;o[n]=Array.isArray(o[k])?(o[n]||[]).concat(o[k]):o[k];delete o[k]}
+  (db.sold||[]).forEach(x=>x.from=nuovo(x.from));
+}
+function doppioni(){
+  const l=db.places[cur]||[],fmt=db.deck?.[cur]?.fmt??(cur.startsWith('Mazzi/Commander/')?'commander':'');
+  const gruppi={};l.forEach(r=>(gruppi[[r.id,r.f,r.cond,r.l].join('|')]??=[]).push(r));
+  const rip=Object.values(gruppi).filter(g=>g.length>1).length,tot=l.reduce((t,r)=>t+r.q,0),pari=l.length>0&&l.every(r=>r.q%2===0);
+  const troppe=fmt?l.filter(r=>r.q>massimo(db.cards[r.id],fmt)):[];
+  const fine=()=>{save();add.close();menu(cur)};
+  apri(`<h2>Sistema doppioni</h2><p>${tot} carte in totale. Puoi tornare indietro con "Annulla ultima rimozione".</p>`+
+    (rip?`<button class="row" id="d1">Unisci ${rip} righe identiche</button>`:'')+
+    (troppe.length?`<button class="row" id="d2">Riduci al massimo consentito (${troppe.length} carte, ${formati[fmt]})</button>`:'')+
+    (pari?`<button class="row" id="d3">Dimezza tutte le quantità (${tot} → ${tot/2})</button>`:'')+
+    (!rip&&!troppe.length&&!pari?'<p>Nessun doppione da sistemare.</p>':''));
+  if(rip)$('d1').onclick=()=>{if(confirm('Unire le righe identiche?')){copia();db.places[cur]=unisci(l);fine()}};
+  if(troppe.length)$('d2').onclick=()=>{if(confirm(`Ridurre ${troppe.length} carte al massimo consentito?`)){copia();troppe.forEach(r=>r.q=massimo(db.cards[r.id],fmt));fine()}};
+  if(pari)$('d3').onclick=()=>{if(confirm(`Dimezzare le quantità (${tot} → ${tot/2} carte)?`)){copia();l.forEach(r=>r.q/=2);fine()}};
+}
 menu();
 fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=DKK')
   .then(r=>r.json()).then(d=>{
