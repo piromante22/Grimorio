@@ -37,7 +37,8 @@ h1 span{background:linear-gradient(#fff3c4,#e3b64f 50%,#9a6a1f);-webkit-backgrou
 .valore span{display:block;font-size:14px;color:var(--mute)}.valore b{display:block;font:700 36px Georgia,serif}
 .back{background:#9b4a44;color:#fff;border:0}
 #mic{width:100%;padding:28px;font-size:18px;touch-action:none;user-select:none}
-#mic.on{background:#9b4a44;color:#fff}
+#mic.on{background:#ff3b30;color:#fff;animation:pulsa 1.1s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 #ff3b30cc}70%{box-shadow:0 0 0 16px #ff3b3000}100%{box-shadow:0 0 0 0 #ff3b3000}}
 .r{border:2px solid;border-radius:12px;padding:8px;margin:8px 0;display:flex;gap:8px}
 .r img{width:56px;align-self:start;border-radius:4px}.r div{flex:1;min-width:0}.r select,.r input:not([type]){width:100%}
 .g{border-color:#2e9e5b}.o{border-color:#e08a1e}.x{border-color:#c0392b}
@@ -45,6 +46,7 @@ h1 span{background:linear-gradient(#fff3c4,#e3b64f 50%,#9a6a1f);-webkit-backgrou
 :root{color-scheme:dark;--bg:#0a0907;--card:#15110a99;--ink:#f1e8d0;--mute:#a89c7c;--acc:#e3b64f}
 body{padding-bottom:84px}
 dialog{background:#0d0b07}
+dialog::backdrop{background:#000000b3}
 button,input,select,textarea{border-color:#5a4515;background:#15110a}
 .row{padding:10px 14px;margin:6px 0;border:1px solid #5a4515}.row i{font-size:22px}.row b{font-size:16px}
 .back{background:#9b4a44;border:0}
@@ -175,16 +177,18 @@ body.spec .svb:has(#cerca),body.spec #grid,body.spec #tot{display:none}
 .tile.big{display:flex;height:150px;width:100%;margin:8px 0;font-size:20px}
 .blocco{background:#15110b;border-radius:18px;padding:16px;margin:14px 0}
 .bt{display:flex;gap:12px;align-items:center;margin-bottom:12px}.bt>i{font-style:normal}.bt>i .i{width:32px;height:32px}.bt b{display:block;font:700 19px Georgia,serif;color:#f6e7bd}.bt span{display:block}
+.dk{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #2a2110}.dk img{width:46px;border-radius:3px;flex:none}.dk>span{flex:1;min-width:0}.dk b{display:block;font-size:15px}.dkp{flex:none;color:var(--acc);font-weight:700}
+.dks{display:flex;gap:14px;align-items:center;margin:8px 0 14px}.dks>b{font-size:34px;color:var(--acc)}
 .oro{background:linear-gradient(#e8c768,#b78a2c);color:#1a1405;font-weight:700;border:0;width:100%;padding:14px;font-size:17px}
 .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tre button{display:flex;flex-direction:column;align-items:center;padding:12px 4px;font-size:14px;background:#0e0b06;border:0}.tre b{font-size:26px;color:#e3b64f}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.sw button{height:64px;border:2px solid transparent;color:#f6e7bd;font-size:13px;display:flex;align-items:flex-end;justify-content:center}.sw button.on{border-color:#e3b64f}
 #cartelle[hidden]{display:none}
 #testa .testa{margin-top:6px}
-/* versione 15 */
+/* versione 15-16 */
 .svb{position:relative;display:block}.svb>input{width:100%;padding-right:96px!important}
 .svb>.svk{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:2px}
 .svk button{width:42px;height:42px;padding:0;border:0;background:none;border-radius:50%;display:grid;place-items:center}
-.svk button.on{background:#e3b64f33}.svk .i{width:24px;height:24px}
+.svk button.on{background:#ff3b30;animation:pulsa 1.1s infinite}.svk button.on .i{stroke:#fff}.svb.ascolta>input{border-color:#ff3b30!important;box-shadow:0 0 0 2px #ff3b3055}.scbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.scbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}.scbar .i{width:20px;height:20px}#sfoil.on{background:linear-gradient(#e8c768,#b78a2c);color:#1a1405}#slist .r{align-items:center}#slist .r img{width:44px}#slist .r button{flex:none;padding:8px 10px}.svk .i{width:24px;height:24px}
 .svb.m>input{padding-right:52px!important}
 #cerca{margin:0}.svb:has(#cerca){margin:10px 0}
 #tb2{position:fixed;left:12px;right:92px;bottom:96px;z-index:2;display:flex;background:#2a2110f2;border:1px solid #6b5420;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px #000c;max-width:620px}
@@ -259,7 +263,7 @@ dialog h3{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#a89c
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e3b64f">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e3b64f">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 15 · marketplace e filtri</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 18 · controlla una decklist</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -677,9 +681,20 @@ $('rip').onchange=async e=>{
 const add=$('add');
 let stream;
 let rec;
-const stop=()=>{rec?.();stream?.getTracks().forEach(t=>t.stop());stream=null};
+const stop=()=>{rec?.();rec=null;if(micAttivo&&(!micAttivo.el?.isConnected||add.contains(micAttivo.el)))micAttivo.abort();stream?.getTracks().forEach(t=>t.stop());stream=null};
 add.onclose=stop;
-function apri(html){stop();add.innerHTML='<button onclick="add.close()">Chiudi</button>'+html;if(!add.open)add.showModal()}
+// Tocca fuori (sullo sfondo scuro) per chiudere qualsiasi finestra.
+document.querySelectorAll('dialog').forEach(d=>{
+  let giu=false;
+  const fuori=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+  d.addEventListener('pointerdown',e=>{giu=fuori(e)});
+  d.addEventListener('click',e=>{
+    if(!giu||!fuori(e))return;giu=false;
+    if(d.dataset.chiedi&&!confirm(L('Chiudere senza aggiungere le carte?','Close without adding the cards?')))return;
+    d.close();
+  });
+});
+function apri(html){stop();delete add.dataset.chiedi;add.innerHTML='<button onclick="add.close()">Chiudi</button>'+html;if(!add.open)add.showModal()}
 const named=n=>api('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(n));
 function proponi(raw,done,again){
   const c=slim(raw);
@@ -695,6 +710,8 @@ function inFolder(c,f){
 function scrivi(done){
   apri('<p><input id="nm" class="sv" autocomplete="off" placeholder="Nome, oppure codice: ACR 49" style="width:100%"></p><div id="sug"></div><p id="st"></p>');
   const cerca=async get=>{try{proponi(await get(),done,()=>scrivi(done))}catch(e){$('st').textContent='Carta non trovata.'}};
+  $('nm').aggiungi=done;
+  $('nm').multi=async pezzi=>{const items=[],st=$('st');for(const p of pezzi){st.textContent=L(`Cerco ${items.length+1} di ${pezzi.length}…`,`Looking up ${items.length+1} of ${pezzi.length}…`);items.push(await riga_(p));if(!st.isConnected)return}rivedi(items,done)};
   let timer;
   $('nm').oninput=()=>{
     clearTimeout(timer);$('st').textContent='';
@@ -744,6 +761,7 @@ async function riga_(testo){
 }
 const img=c=>(c.image_uris||c.card_faces?.[0].image_uris||{}).small;
 function rivedi(items,done,altro){
+  queueMicrotask(()=>add.dataset.chiedi=1);
   const etichetta=c=>c.ed?`${c.set_name} #${c.collector_number}, ${c.prices.eur?fv(+c.prices.eur):'n/d'}`:c.name;
   apri('<h2>Controlla le carte</h2><p class="mute">Tocca il nome di una riga verde o arancione se è sbagliata.</p>'+items.map((x,k)=>{
     const c=x.opts[x.i];
@@ -785,82 +803,158 @@ function ridetta(f){
   if(!SR)return;
   const r=new SR();r.lang='en-US';r.onresult=e=>f(e.results[0][0].transcript);r.start();
 }
-function voce(done){
-  apri('<button id="mic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Tocca per dettare, oppure tieni premuto</button><p id="st">Nomi in inglese o codici. Tra una carta e l\'altra dì "next" o fai una pausa.</p><div id="live"></div>');
-  const mic=$('mic'),st=$('st');
-  if(!SR){mic.disabled=true;return st.textContent='Voce non supportata da questo browser.'}
-  let on=false,r,da=0;const pezzi=[];
-  const fine=async()=>{
-    rec=null;mic.disabled=true;mic.className='';
-    if(!pezzi.length){mic.disabled=false;mic.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Riprova';return}
-    const items=[];
-    for(const p of pezzi){st.textContent=`Cerco ${items.length+1} di ${pezzi.length}…`;items.push(await riga_(p));if(!st.isConnected)return}
-    rivedi(items,done);
+// Dettatura continua: resta accesa finché non si chiama stop(). "next" separa le carte.
+let micAttivo=null;
+function dettatura(o){
+  micAttivo?.abort();
+  let on=true,r,fatto='',pend='',chiuso=false;
+  const spezza=t=>t.split(/\bnext\b/i).map(x=>x.replace(/^[\s.,;]+|[\s.,;]+$/g,'')).filter(Boolean);
+  const chiudi=annulla=>{
+    if(chiuso)return;chiuso=true;on=false;if(micAttivo===ctl)micAttivo=null;
+    if(pend){fatto=(fatto+' '+pend).trim();pend=''}
+    o.onFine?.(annulla?[]:spezza(fatto),annulla?'':fatto.trim());
   };
   const ascolta=()=>{
-    r=new SR();r.lang='en-US';
-    r.onresult=e=>{pezzi.push(...e.results[e.results.length-1][0].transcript.split(/\bnext\b/i).map(x=>x.trim().replace(/[.,]+$/,'')).filter(Boolean));$('live').innerHTML=pezzi.map(p=>`<div>${esc(p)}</div>`).join('')};
-    r.onerror=e=>{if(!['no-speech','aborted'].includes(e.error)){on=false;st.textContent='Microfono non disponibile ('+e.error+').'}};
-    r.onend=()=>on?ascolta():st.isConnected&&add.open&&fine();
+    const base=fatto;pend='';
+    r=new SR();r.lang=o.lang||'en-US';r.interimResults=true;r.maxAlternatives=1;
+    r.onresult=e=>{
+      let fin='',tmp='';
+      for(const x of e.results)x.isFinal?fin+=' '+x[0].transcript:tmp+=' '+x[0].transcript;
+      fatto=(base+' '+fin).trim();pend=tmp.trim();
+      const vivo=(fatto+' '+pend).trim();o.onText?.(spezza(vivo),vivo);
+    };
+    r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){on=false;o.onErr?.(e.error)}};
+    r.onend=()=>{
+      if(pend){fatto=(fatto+' '+pend).trim();pend=''}
+      if(!on)return chiudi();
+      setTimeout(()=>{if(!on)return chiudi();try{ascolta()}catch(e){chiudi()}},120);
+    };
     r.start();
   };
-  const ferma=()=>{on=false;r.stop()};
-  mic.onpointerdown=e=>{
-    e.preventDefault();mic.setPointerCapture(e.pointerId);
-    if(on){da=0;return ferma()}
-    on=true;da=Date.now();mic.className='on';mic.textContent='Ascolto… tocca per fermare';
-    rec=()=>{on=false;r.abort()};
-    ascolta();
+  const ctl={
+    stop(){if(chiuso)return;on=false;try{r.stop()}catch(e){chiudi()}setTimeout(()=>chiudi(),2000)},
+    abort(){if(chiuso)return;on=false;try{r.abort()}catch(e){}chiudi(true)}
   };
-  mic.onpointerup=mic.onpointercancel=()=>{if(on&&da&&Date.now()-da>600)ferma()};
-  mic.oncontextmenu=e=>e.preventDefault();
+  ctl.el=o.el;micAttivo=ctl;
+  try{ascolta()}catch(e){chiudi()}
+  return ctl;
+}
+function voce(done){
+  apri(`<button id="mic">${IMIC} <span id="mict">${L('Tocca per iniziare a dettare','Tap to start dictating')}</span></button><p id="st">${L('Nomi in inglese o codici (es. "ACR 49"). Tra una carta e l\'altra dì "next". Quando hai finito tocca di nuovo il pulsante.','Card names or codes (e.g. "ACR 49"). Say "next" between cards. When you are done, tap the button again.')}</p><div id="live"></div>`);
+  const mic=$('mic'),st=$('st'),mt=$('mict');
+  if(!SR){mic.disabled=true;return st.textContent=L('Voce non supportata da questo browser.','Voice is not supported by this browser.')}
+  let d=null;
+  const fine=async pezzi=>{
+    d=null;rec=null;mic.className='';
+    if(!pezzi.length){mt.textContent=L('Non ho sentito nulla: tocca per riprovare','I heard nothing: tap to try again');return}
+    mic.disabled=true;mt.textContent=L('Cerco le carte…','Looking up the cards…');
+    const items=[];
+    for(const p of pezzi){st.textContent=L(`Cerco ${items.length+1} di ${pezzi.length}…`,`Looking up ${items.length+1} of ${pezzi.length}…`);items.push(await riga_(p));if(!st.isConnected)return}
+    rivedi(items,done);
+  };
+  mic.onclick=()=>{
+    if(d){mt.textContent=L('Fermo…','Stopping…');return d.stop()}
+    mic.className='on';mt.textContent=L('Ascolto… tocca per fermare','Listening… tap to stop');
+    d=dettatura({el:mic,
+      onText:p=>{$('live').innerHTML=p.map(x=>`<div>${esc(x)}</div>`).join('')},
+      onErr:e=>{st.textContent=L('Microfono non disponibile','Microphone not available')+' ('+e+').'},
+      onFine:p=>{if(mic.isConnected)fine(p)}
+    });
+    rec=()=>d?.abort();
+  };
 }
 let ocr;
-async function scan(done){
-  apri('<div style="position:relative"><video id="v" autoplay playsinline muted style="width:100%;max-height:50vh;display:block;object-fit:contain"></video></div><p id="st">Avvio…</p><div id="trovata"></div>');
-  const v=$('v'),st=$('st'),no=new Set();
+let actx;
+function suono(){
+  try{actx??=new(window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch(e){}
+}
+function ping(){
+  try{suono();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(1568,t);o.frequency.setValueAtTime(2093,t+.07);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.25)}catch(e){}
+  try{navigator.vibrate?.(60)}catch(e){}
+}
+function togliUna(p,id,f){
+  const l=db.places[p]||[],k=l.findIndex(r=>r.id===id&&!!r.f===!!f&&!r.m);
+  if(k<0)return;copia();l[k].q>1?l[k].q--:l.splice(k,1);save();draw();
+}
+// Scan dal vivo: ogni carta riconosciuta viene aggiunta subito con un "ping".
+// uno: funzione(carta) per la modalità ricerca (prima carta letta, poi chiude).
+async function scan(done,uno){
+  suono();
+  apri(`<div style="position:relative"><video id="v" autoplay playsinline muted style="width:100%;max-height:52vh;display:block;object-fit:contain"></video></div>
+<div class="scbar">${uno?'':`<button id="sfoil">Foil: ${L('no','off')}</button>`}<button id="sfoto">${ICAM} ${L('Da una foto','From a photo')}</button><input type="file" id="sff" accept="image/*" hidden></div>
+<p id="st">${L('Avvio la fotocamera…','Starting the camera…')}</p>${uno?'':`<h3 id="sh" hidden>${L('Aggiunte','Added')} <span id="sn"></span></h3><div id="slist"></div>`}`);
+  const st=$('st'),path=cur,annullabile=done===inFolder,cache=new Map();
+  let foil=false,n=0,lampo=0,pausa=false;
+  const cand=async t=>{if(!cache.has(t))cache.set(t,await candidati(t).catch(()=>[]));return cache.get(t)};
+  if(!uno)$('sfoil').onclick=()=>{foil=!foil;$('sfoil').classList.toggle('on',foil);$('sfoil').textContent='Foil: '+(foil?L('sì','on'):L('no','off'))};
+  const aggiungi=c=>{
+    ping();lampo=Date.now();
+    if(uno){add.close();return uno(c)}
+    const ff=foil,k='s'+(++n),pr=c.prices?.[ff?'eur_foil':'eur'];
+    done(slim(c),ff);
+    $('sh').hidden=false;$('sn').textContent='('+n+')';
+    $('slist').insertAdjacentHTML('afterbegin',`<div class="r g" id="${k}"><img src="${img(c)}" alt=""><div><b>${esc(c.name)}</b>${ff?' <span class="fo" style="display:inline-block">F</span>':''}<div class="mute">${esc(c.set_name||'')} #${esc(c.collector_number||'')}, ${pr?fv(+pr):'n/d'}</div></div>${annullabile?`<button class="no">${L('Annulla','Undo')}</button>`:''}</div>`);
+    if(annullabile)$(k).querySelector('button').onclick=()=>{togliUna(path,c.id,ff);$(k).remove();n--;$('sn').textContent=n?'('+n+')':''};
+    st.textContent=L('Aggiunta: ','Added: ')+c.name+L('. Passa alla prossima carta.','. Show the next card.');
+  };
+  $('sfoto').onclick=()=>$('sff').click();
+  $('sff').onchange=async()=>{
+    const f=$('sff').files[0];$('sff').value='';if(!f)return;
+    pausa=true;st.textContent=L('Leggo la foto…','Reading the photo…');
+    try{const nome=await leggiFoto(f),c=nome&&(await cand(nome))[0];c?aggiungi(c):st.textContent=L('Nome non letto: prova un\'altra foto.','Name not read: try another photo.')}
+    catch(e){st.textContent=L('Foto non leggibile: controlla la connessione.','Photo not readable: check the connection.')}
+    finally{pausa=false}
+  };
+  const v=$('v');
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
     v.srcObject=stream;await v.play();
-    if(!window.Tesseract)await new Promise((ok,ko)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=ko;document.head.append(t)});
-    ocr??=await Tesseract.createWorker('eng');
-  }catch(e){return st.textContent='Scansione non disponibile: '+(e.name||'lettore non caricato')}
+    st.textContent=L('Carico il lettore…','Loading the reader…');
+    await caricaOCR();
+  }catch(e){if(st.isConnected)st.textContent=L('Scansione dal vivo non disponibile','Live scan not available')+' ('+(e.name||L('lettore non caricato','reader not loaded'))+'). '+L('Puoi usare "Da una foto".','You can use "From a photo".');return}
+  if(!st.isConnected||!stream)return;
   const W=v.videoWidth,H=v.videoHeight,h=Math.min(H*.92,W*.92*88/63),w=h*63/88,x=(W-w)/2,y=(H-h)/2;
-  const vista=document.createElement('canvas');vista.width=W;vista.height=H;vista.style.cssText='width:100%;max-height:50vh;object-fit:contain';
+  const vista=document.createElement('canvas');vista.width=W;vista.height=H;vista.style.cssText='width:100%;max-height:52vh;object-fit:contain;display:block';
   v.parentNode.append(vista);v.style.cssText='position:absolute;width:1px;opacity:0';
   const vg=vista.getContext('2d');
-  (function quadro(){if(!vista.isConnected||!stream)return;vg.drawImage(v,0,0);vg.strokeStyle='#6f6';vg.lineWidth=6;vg.strokeRect(x,y,w,h);requestAnimationFrame(quadro)})();
+  (function quadro(){
+    if(!vista.isConnected||!stream)return;
+    vg.drawImage(v,0,0);
+    const f=Date.now()-lampo<450;
+    if(f){vg.fillStyle='#ffe9a033';vg.fillRect(x,y,w,h)}
+    vg.strokeStyle=f?'#fff3c4':'#e3b64f';vg.lineWidth=f?14:6;vg.strokeRect(x,y,w,h);
+    requestAnimationFrame(quadro);
+  })();
   const leggi=async(a,b,cw,ch,mode)=>{
     const k=document.createElement('canvas');k.width=w*cw*2;k.height=h*ch*2;
     const g=k.getContext('2d');g.filter='grayscale(1) contrast(1.5)';g.drawImage(v,x+w*a,y+h*b,w*cw,h*ch,0,0,k.width,k.height);
     await ocr.setParameters({tessedit_pageseg_mode:mode});
     return(await ocr.recognize(k)).data.text.trim();
   };
-  let ultima='';
-  while(st.isConnected&&stream&&add.open){
-    if($('trovata').innerHTML){await wait(300);continue}
-    st.textContent='Inquadra la carta nel riquadro e tienila ferma.';
-    const nome=(await leggi(.06,.038,.72,.075,'7')).replace(/[^A-Za-z ,'-]/g,'').trim();
+  const riconosci=async()=>{
+    const nome=(await leggi(.06,.038,.72,.075,'7')).replace(/[^A-Za-z ,'-]/g,'').replace(/\s+/g,' ').trim();
     const codice=(await leggi(.03,.915,.5,.07,'6')).toUpperCase();
-    const num=codice.match(/(\d{1,4})\s*\/\s*\d+/)?.[1]||codice.match(/\b[CURM]\s*(\d{3,4})\b/)?.[1],set=codice.match(/\b([A-Z0-9]{3})\b\W*(EN|IT|DE|FR|ES|JA|PT)\b/)?.[1];
-    let opts=[];
-    if(set&&num)opts=await candidati(set+' '+num);
-    if(!opts.length||nome.length>3&&simile(nome,opts[0].name)<.6){
-      opts=nome.length>3?await candidati(nome):[];
-      if(!opts.length||simile(nome,opts[0].name)<.75){ultima='';await wait(200);continue}
-    }
-    opts=opts.filter(c=>!no.has(c.id));
-    if(!opts.length||opts[0].id===ultima||!st.isConnected)continue;
-    ultima=opts[0].id;
-    st.textContent='È questa la carta?';
-    const mostra=i=>{
-      const c=opts[i];
-      $('trovata').innerHTML=`<div class="r o"><img src="${img(c)}" alt=""><div><b>${esc(c.name)}</b><div class="mute">${esc(c.set_name)}, ${c.prices.eur?fv(+c.prices.eur):'n/d'}</div><label><input type="checkbox" id="pf"> foil</label> <button class="si" id="ok">✓</button> <button class="no" id="ko">✕</button><div class="alt">${opts.map((o,j)=>j===i?'':`<button data-i="${j}">${esc(o.name)}</button>`).slice(0,4).join('')}</div></div></div>`;
-      $('ok').onclick=()=>{done(slim(c),$('pf').checked);$('trovata').innerHTML=''};
-      $('ko').onclick=()=>{no.add(c.id);ultima='';$('trovata').innerHTML=''};
-      $('trovata').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>mostra(+b.dataset.i));
-    };
-    mostra(0);
+    const num=codice.match(/(\d{1,4})\s*\/\s*\d+/)?.[1]||codice.match(/\b[CURMLST]\s*(\d{3,4})\b/)?.[1],set=codice.match(/\b([A-Z0-9]{3})\b\W*(EN|IT|DE|FR|ES|JA|PT)\b/)?.[1];
+    if(set&&num){const o=await cand(set+' '+num);if(o.length&&(nome.length<=3||simile(nome,o[0].name)>=.6))return o[0]}
+    if(nome.length>3){const o=await cand(nome);if(o.length&&simile(nome,o[0].name)>=.8)return o[0]}
+    return null;
+  };
+  // "ultima": nome della carta appena aggiunta. Si azzera quando il riquadro resta vuoto per due letture.
+  let ultima='',vuoti=0;
+  st.textContent=uno?L('Inquadra la carta nel riquadro dorato.','Frame the card in the gold box.'):L('Inquadra una carta alla volta nel riquadro dorato: ogni carta letta si aggiunge da sola.','Frame one card at a time in the gold box: each card read is added automatically.');
+  while(st.isConnected&&stream&&add.open){
+    if(pausa){await wait(300);continue}
+    let c=null;try{c=await riconosci()}catch(e){}
+    if(!st.isConnected||!stream||!add.open||pausa)continue;
+    if(!c){if(++vuoti>=2)ultima='';await wait(120);continue}
+    vuoti=0;
+    if(norm(c.name)===ultima){st.textContent=L('Già aggiunta. Togli la carta per aggiungerne un\'altra copia.','Already added. Remove the card to add another copy.');await wait(250);continue}
+    ultima=norm(c.name);aggiungi(c);
+    if(uno)return;
+    await wait(500);
   }
 }
 const serve=f=>cur?f(inFolder):alert('Entra prima in una cartella.');
@@ -917,6 +1011,66 @@ function vendute(){
     save();menu(cur);vendute();
   });
 }
+// Scambi che aggiornano la collezione (versione 17).
+// Alla conclusione: le carte date escono dalla collezione, quelle ricevute entrano nella cartella scelta
+// e, se erano nella Wish List, ne escono. Tutto viene annotato in t.mov per poter riaprire lo scambio.
+// Riccardo sceglie ogni volta dove mettere le carte ricevute; l'ultima scelta resta in db.destScambio e viene proposta per prima.
+function sceltaDest(t){
+  const no=p=>isWL(p)||p==='Vendite'||p==='Mazzi'||p==='Mazzi/Commander'||p==='Mazzi/Modern'||p==='Mazzi/Pauper'||p==='Vendute',
+    ultima=db.destScambio&&!no(db.destScambio)?db.destScambio:'Collezione',
+    l=[...new Set([ultima,'Collezione',...folders().filter(p=>!no(p))])];
+  apri(`<h2>${L('Dove metto le carte che ricevi?','Where should the cards you receive go?')}</h2>`+l.map((p,i)=>`<button class="row" data-dest="${esc(p)}">${esc(titolo(p))}${i||!db.destScambio?'':` <span class="mute">${L('(ultima scelta)','(last choice)')}</span>`}</button>`).join('')+
+    `<p><input id="nuovaDest" placeholder="${L('Oppure scrivi una nuova cartella','Or type a new folder')}"> <button id="okDest">OK</button></p>`);
+  const vai=p=>{p=p.trim().replace(/^\/+|\/+$/g,'');if(!p)return;add.close();if(chiudiScambio(t,p)){db.destScambio=p;ti=null;scrollTo(0,0)}save();scambio()};
+  add.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>vai(b.dataset.dest));
+  $('okDest').onclick=()=>vai($('nuovaDest').value);
+}
+const isWL=p=>p==='Wish List'||p.startsWith('Wish List/');
+function ordineDare(p){return p==='Trade binder'||p.startsWith('Trade binder/')?0:p.startsWith('Vendite/In vendita')?1:p==='Collezione'?2:p.startsWith('Mazzi')?4:3}
+function togli1(p,r){r.q--;if(r.q<=0)db.places[p].splice(db.places[p].indexOf(r),1)}
+function rimetti(p,r){const l=db.places[p]??=[],same=l.find(x=>x.id===r.id&&!!x.f===!!r.f&&!x.m&&(x.l||'')===(r.l||'')&&(x.cond||'')===(r.cond||'')&&x.av===r.av);same?same.q++:l.push({...r,q:1})}
+function chiudiScambio(t,dest){
+  const dai=t.l[0].filter(c=>c.id),ricevi=t.l[1].filter(c=>c.id),vecchie=t.l[0].length+t.l[1].length-dai.length-ricevi.length;
+  if(!confirm(L(`Concludere lo scambio?\n\n${dai.length} carte usciranno dalla collezione e ${ricevi.length} entreranno in ${dest}.`,`Complete the trade?\n\n${dai.length} cards will leave your collection and ${ricevi.length} will go into ${dest}.`)+(vecchie?'\n\n'+L(`${vecchie} carte aggiunte prima della versione 17 non possono essere aggiornate da sole.`,`${vecchie} cards added before version 17 cannot be updated automatically.`):'')))return false;
+  copia();
+  const mov={tolte:[],messe:[],wl:[]},mancano=[];
+  for(const c of dai){
+    const oid=db.cards[c.id]?.oid,cand=[];
+    for(const [p,l] of Object.entries(db.places))if(!isWL(p))for(const r of l)if(!r.m&&r.q>0){
+      const k=r.id===c.id&&!!r.f===!!c.f?0:r.id===c.id?1:oid&&db.cards[r.id]?.oid===oid?2:-1;
+      if(k>=0)cand.push({p,r,k:k*10+ordineDare(p)});
+    }
+    cand.sort((a,b)=>a.k-b.k);
+    const x=cand[0];
+    if(!x){mancano.push(c.n);continue}
+    const {q,...resto}=x.r;
+    mov.tolte.push({p:x.p,r:resto});togli1(x.p,x.r);
+  }
+  for(const c of ricevi){
+    const l=db.places[dest]??=[],same=l.find(r=>r.id===c.id&&!!r.f===!!c.f&&!r.m&&!r.cond&&!r.av&&!r.l);
+    same?same.q++:l.push({id:c.id,q:1,f:c.f});
+    mov.messe.push({p:dest,id:c.id,f:c.f});
+    const oid=db.cards[c.id]?.oid;
+    for(const [p,wl] of Object.entries(db.places))if(isWL(p)){
+      const r=wl.find(r=>r.q>0&&(r.id===c.id||(r.any!==false&&oid&&db.cards[r.id]?.oid===oid)));
+      if(r){const {q,...resto}=r;mov.wl.push({p,r:resto});togli1(p,r);break}
+    }
+  }
+  t.mov=mov;t.done=Date.now();
+  alert(L(`Collezione aggiornata: ${mov.tolte.length} carte tolte, ${mov.messe.length} aggiunte in ${dest}`,`Collection updated: ${mov.tolte.length} cards removed, ${mov.messe.length} added to ${dest}`)+(mov.wl.length?L(`, ${mov.wl.length} tolte dalla Wish List`,`, ${mov.wl.length} removed from the Wish List`):'')+'.'+(mancano.length?'\n\n'+L('Non trovate nella collezione (nessuna modifica): ','Not found in your collection (nothing changed): ')+mancano.join(', '):''));
+  return true;
+}
+function riapriScambio(t){
+  if(!t.mov){t.done=0;return true}
+  if(!confirm(L('Riaprire lo scambio? La collezione torna com\'era prima di concluderlo.','Reopen the trade? Your collection goes back to how it was before you completed it.')))return false;
+  copia();
+  const {tolte,messe,wl}=t.mov;
+  for(const x of tolte)rimetti(x.p,x.r);
+  for(const x of wl)rimetti(x.p,x.r);
+  for(const x of messe){const l=db.places[x.p]||[],r=l.find(r=>r.id===x.id&&!!r.f===!!x.f&&!r.m)||l.find(r=>r.id===x.id&&!r.m);if(r)togli1(x.p,r)}
+  delete t.mov;t.done=0;
+  return true;
+}
 let ti=null;
 const somma=l=>l.reduce((t,c)=>t+c.p,0);
 function scambio(){
@@ -933,8 +1087,9 @@ function scambio(){
   }else{
     const d=somma(t.l[0])-somma(t.l[1]);
     h=`<div class="testa"><button class="back" data-b aria-label="Indietro">${ico.indietro}</button><h2>${esc(t.name)}</h2></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+
-      t.l.map((l,i)=>`<div class="blocco" style="margin:0;padding:12px"><b>${i?'Altra persona':'Io'}</b><p><button data-m="scan" data-i="${i}" aria-label="Scansiona">${ico.cam}</button> <button data-m="voce" data-i="${i}" aria-label="Voce">${ico.mic}</button> <button data-m="scrivi" data-i="${i}" aria-label="Scrivi">${ico.cerca}</button></p>${l.map((c,k)=>`<p>${esc(c.n)}<br><span class="mute">${money(c.p)}</span> <button data-r="${i},${k}">✕</button></p>`).join('')}<b>${fv(somma(l))}</b></div>`).join('')+
+      t.l.map((l,i)=>`<div class="blocco" style="margin:0;padding:12px"><b>${i?'Altra persona':'Io'}</b>${t.done?'':`<p><button data-m="scan" data-i="${i}" aria-label="Scansiona">${ico.cam}</button> <button data-m="voce" data-i="${i}" aria-label="Voce">${ico.mic}</button> <button data-m="scrivi" data-i="${i}" aria-label="Scrivi">${ico.cerca}</button></p>`}${l.map((c,k)=>`<p>${esc(c.n)}<br><span class="mute">${money(c.p)}</span>${t.done?'':` <button data-r="${i},${k}">✕</button>`}</p>`).join('')}<b>${fv(somma(l))}</b></div>`).join('')+
       `</div><h2>Differenza: ${v12(Math.abs(d))}</h2><p>${Math.abs(d)<.01?'Scambio pari.':d>0?'Stai dando di più tu.':"Sta dando di più l'altra persona."}</p>`+
+      (t.done&&t.mov?`<p class="mute">${L('La collezione è già stata aggiornata con questo scambio. Se lo riapri, torna tutto com\'era.','Your collection has already been updated with this trade. If you reopen it, everything goes back as it was.')}</p>`:t.done?'':`<p class="mute">${L('Quando concludi, le carte che dai escono dalla collezione e quelle che ricevi entrano in','When you complete it, the cards you give leave your collection and the cards you receive go into')} ${L('una cartella che scegli tu','a folder you choose')}.</p>`)+
       `<button class="oro" data-fine>${t.done?L('Riapri lo scambio','Reopen the trade'):L('Concludi lo scambio','Complete the trade')}</button><p><button data-z class="no">Elimina</button></p>`;
   }
   $('trp').innerHTML=h;
@@ -947,8 +1102,8 @@ $('trp').onclick=e=>{
   if(d.smart!==undefined){mtab='smart';return menu('%')}
   if(d.off!==undefined)return apri(`<h2>${L('Offerte','Offers')}</h2><p>${L('Le offerte ricevute e inviate tra amici arrivano con gli account. Gli scambi in corso sono quelli di Quick Trade non ancora conclusi.','Offers received from and sent to friends arrive with accounts. Trades in progress are the Quick Trades you have not completed yet.')}</p>`);
   if(d.sold!==undefined)return vendute();
-  if(d.fine!==undefined){t.done=t.done?0:Date.now();ti=null}
-  if(d.m)return({scan,voce,scrivi})[d.m]((c,f)=>{t.l[d.i].push({n:c.name+(f?' (foil)':''),p:price(c,f)});save();scambio()});
+  if(d.fine!==undefined){if(!t.done)return sceltaDest(t);if(!riapriScambio(t))return;ti=null}
+  if(d.m)return({scan,voce,scrivi})[d.m]((c,f)=>{t.l[d.i].push({n:c.name+(f?' (foil)':''),p:price(c,f),id:c.id,f:!!f});save();scambio()});
   if(d.n!==undefined){const n=prompt('Nome dello scambio (es. con chi)')?.trim();if(!n)return;ti=db.trades.push({name:n,l:[[],[]]})-1}
   if(d.o)ti=+d.o;
   if(d.o||d.n!==undefined||d.b!==undefined||d.fine!==undefined)scrollTo(0,0);
@@ -1179,7 +1334,7 @@ function azione(a){
   const f={nd:nuovoMazzo,nb:nuovoBinder,nw:nuovaWL,
     scan:()=>dove(()=>serve(scan)),scrivi:()=>dove(()=>serve(scrivi)),voce:()=>dove(()=>serve(voce)),set:()=>dove(()=>serve(setCompleto)),
     lista:()=>importa__(false),mb:()=>importa__(true),
-    nuova:nuovaCartella,cop:copertina,col:()=>coloreBinder(cur),lingua:()=>$('lingua').onclick(),
+    nuova:nuovaCartella,deck:decklist,cop:copertina,col:()=>coloreBinder(cur),lingua:()=>$('lingua').onclick(),
     salva:()=>{add.close();$('exp').onclick()},rip:()=>{add.close();$('rip').click()},undo:()=>{add.close();$('annulla').onclick()},
     prezzi:()=>{add.close();$('agg').onclick()},valute:valuteDlg,
     filtri:()=>$('filtri').onclick(),visuale:()=>$('visuale').onclick(),multi:()=>{add.close();$('multi').onclick()},
@@ -1193,7 +1348,8 @@ function piuMenu(){
   if(cur.startsWith('Wish List'))h+=`<h3>${L('Crea','Create')}</h3>`+voce_('nw',L('Nuova Wish List','New wishlist'),ico.stella,L('Anche una per ogni mazzo','You can make one for each deck'));
   h+=`<h3>${L('Aggiungi carte','Add cards')}${qui()?' · '+esc(titolo(cur.split('/').pop())):''}</h3>`+
     voce_('scan',L('Scansiona carta','Scan card'),ico.cam)+voce_('scrivi',L('Cerca per nome','Search by name'),ico.cerca,L('Anche con il codice, es. ACR 49','Also by code, e.g. ACR 49'))+voce_('voce',L('Ricerca vocale','Voice search'),ico.mic)+
-    voce_('lista',L('Importa lista','Import list'),ico.lista)+voce_('mb',L('Importa da ManaBox','Import from ManaBox'),ico.scatola)+voce_('set',L('Aggiungi set completo','Add complete set'),ico.set);
+    voce_('lista',L('Importa lista','Import list'),ico.lista)+voce_('mb',L('Importa da ManaBox','Import from ManaBox'),ico.scatola)+voce_('set',L('Aggiungi set completo','Add complete set'),ico.set)+
+    `<h3>${L('Strumenti','Tools')}</h3>`+voce_('deck',L('Controlla una decklist','Check a decklist'),ico.spunta,L('Cosa hai già e cosa ti manca','What you have and what is missing'));
   apri(`<h2>${L('Aggiungi','Add')}</h2>`+h);collega();
 }
 $('piuF').onclick=piuMenu;
@@ -1245,6 +1401,135 @@ function nuovaWL(){
   apri(`<h2>${L('Nuova Wish List','New wishlist')}</h2>`+campo('nwz',L('Nome della lista','List name'))+`<button class="oro" id="okw">${L('Crea la lista','Create list')}</button>`+(mazzi().length?`<h3>${L('Oppure una lista per un mazzo','Or a list for a deck')}</h3>`+mazzi().map(p=>`<button class="row" data-m="${esc(p.split('/').pop())}"><i>${ico.mazzo}</i><span><b>${esc(p.split('/').pop())}</b></span>›</button>`).join(''):''));
   $('okw').onclick=()=>crea($('nwz').value);
   add.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>crea(b.dataset.m));
+}
+// ---------- Controlla decklist: carte possedute e mancanti ----------
+let dkTesto='',dkNome='',dkRis=null;
+const DK_SEZ=/^(deck|main|maindeck|main deck|mainboard|commander|commanders|companion|sideboard|side|maybeboard|maybe|considering|tokens?|about)\s*:?$/i;
+function leggiDeck(txt){
+  const righe=txt.split(/\r?\n/).map(s=>s.trim()),carte=new Map(),bad=[];let sez='main',nome='',salt=0;
+  const metti=(n,q)=>{
+    n=n.replace(/\s+\*[A-Z]+\*/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\^[^^]*\^/g,'').replace(/\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?\s*$/,'').replace(/\s*\/{2,3}\s*/g,' // ').trim();
+    if(!n)return;
+    if(sez==='maybe'){salt+=q;return}
+    const k=norm(n),x=carte.get(k);x?x.q+=q:carte.set(k,{n,q});
+  };
+  const h=(righe[0]||'').toLowerCase().split(',').map(x=>x.replace(/^"|"$/g,'').trim());
+  if(righe[0]?.includes(',')&&h.includes('name')){
+    const sp=l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,'').replace(/""/g,'"')),iN=h.indexOf('name'),iQ=['count','quantity','qty','amount'].map(k=>h.indexOf(k)).find(i=>i>=0)??-1;
+    for(const l of righe.slice(1))if(l){const c=sp(l);metti(c[iN]||'',Math.max(1,parseInt(c[iQ])||1))}
+    return {carte:[...carte.values()],bad,nome,salt};
+  }
+  for(const l of righe){
+    if(!l||l.startsWith('//')||l.startsWith('#'))continue;
+    const s=l.match(DK_SEZ);
+    if(s){const w=s[1].toLowerCase();sez=/^(maybe|considering|tokens?)/.test(w)?'maybe':w==='about'?'about':'main';continue}
+    if(sez==='about'){const m=l.match(/^name\s+(.+)/i);if(m)nome=m[1];continue}
+    const m=l.match(/^(SB:\s*)?(\d+)\s*x?\s+(.+)$/i);
+    if(m){metti(m[3],+m[2]);continue}
+    if(/\(\d+\)\s*$/.test(l)||/:$/.test(l))continue;
+    /[a-z]/i.test(l)?metti(l,1):bad.push(l);
+  }
+  return {carte:[...carte.values()],bad,nome,salt};
+}
+async function cercaDeck(carte){
+  const trovate=new Map(),prima=new Set(Object.keys(db.cards)),nuove=[];
+  const chiedi_=async lista=>{
+    const persi=[];
+    for(let i=0;i<lista.length;i+=75){
+      $('dkm').textContent=L('Cerco le carte su Scryfall…','Looking up the cards on Scryfall…')+` ${Math.min(i+75,lista.length)}/${lista.length}`;
+      const part=lista.slice(i,i+75),res=await api('https://api.scryfall.com/cards/collection',{identifiers:part.map(x=>({name:x.cerca}))});
+      const found=(res.data||[]).map(c=>{const d=slim(c);if(!prima.has(d.id))nuove.push(d.id);return d});
+      for(const x of part){
+        const k=norm(x.cerca),c=found.find(c=>norm(c.name)===k||norm(c.name.split(' // ')[0])===k);
+        c?trovate.set(x.k,c):persi.push(x);
+      }
+    }
+    return persi;
+  };
+  const persi=(await chiedi_(carte.map(x=>({k:norm(x.n),cerca:x.n})))).filter(x=>x.cerca.includes(' // ')).map(x=>({k:x.k,cerca:x.cerca.split(' // ')[0]}));
+  if(persi.length)await chiedi_(persi);
+  for(const id of nuove)if(!prima.has(id))delete db.cards[id];
+  return trovate;
+}
+function confronta(carte,trovate){
+  const own=new Map(),dove=new Map(),wl=new Set();
+  for(const [p,l] of Object.entries(db.places))for(const r of l){
+    const o=db.cards[r.id]?.oid;if(!o)continue;
+    if(isWL(p)){wl.add(o);continue}
+    if(r.m)continue;
+    own.set(o,(own.get(o)||0)+r.q);
+    const d=dove.get(o)||new Map();d.set(p,(d.get(p)||0)+r.q);dove.set(o,d);
+  }
+  const ris={ok:[],manca:[],base:[],nf:[]};
+  for(const x of carte){
+    const c=trovate.get(norm(x.n));
+    if(!c){ris.nf.push(x.n);continue}
+    const h=Math.min(own.get(c.oid)||0,x.q),it={c,q:x.q,h,m:x.q-h,wl:wl.has(c.oid),dove:[...(dove.get(c.oid)||[])].map(([p,q])=>q+'× '+p.split('/').map(titolo).join(' › '))};
+    /\bBasic\b/.test(c.type)&&/\bLand\b/.test(c.type)?ris.base.push(it):it.m?ris.manca.push(it):ris.ok.push(it);
+  }
+  const byName=(a,b)=>a.c.name.localeCompare(b.c.name);
+  ris.manca.sort((a,b)=>(b.c.eur*b.m)-(a.c.eur*a.m)||byName(a,b));ris.ok.sort(byName);ris.base.sort(byName);
+  return ris;
+}
+function decklist(){
+  apri(`<h2>${L('Controlla una decklist','Check a decklist')}</h2><p class="mute">${L('Incolla la lista del mazzo: va bene quella esportata da Moxfield, Arena, MTGO o Archidekt, oppure un semplice elenco come "4 Lightning Bolt". Ti mostro quali carte hai già e quali ti mancano.','Paste the deck list: exports from Moxfield, Arena, MTGO or Archidekt all work, or a simple list like "4 Lightning Bolt". You will see which cards you already have and which are missing.')}</p>`+
+    campo('dkn',L('Nome del mazzo (facoltativo)','Deck name (optional)'))+
+    `<textarea id="dkt" rows="8" placeholder="1 Sol Ring&#10;4 Lightning Bolt&#10;1 Arcane Signet (CMR) 297"></textarea>`+
+    `<button class="row" id="dkf"><i>${ico.lista}</i><span><b>${L('Da un file','From a file')}</b><span class="mute">${L('.txt o .csv (anche il CSV di Moxfield)','.txt or .csv (Moxfield CSV too)')}</span></span>›</button><input type="file" id="dkfile" accept=".txt,.csv,.dek,text/plain" hidden>`+
+    `<button class="oro" id="dkok">${L('Controlla','Check')}</button><p id="dkm" class="mute"></p>`);
+  $('dkt').value=dkTesto;$('dkn').value=dkNome;
+  $('dkf').onclick=()=>$('dkfile').click();
+  $('dkfile').onchange=async e=>{const f=e.target.files[0];if(f){$('dkt').value=await f.text();$('dkn').value||=f.name.replace(/\.(txt|csv|dek)$/i,'')}};
+  $('dkok').onclick=async()=>{
+    dkTesto=$('dkt').value;dkNome=$('dkn').value.trim();
+    const d=leggiDeck(dkTesto);
+    if(!d.carte.length)return $('dkm').textContent=L('Non trovo carte nella lista. Ogni riga deve avere quantità e nome, es. "4 Lightning Bolt".','No cards found in the list. Each line needs a quantity and a name, e.g. "4 Lightning Bolt".');
+    if(d.nome&&!dkNome)dkNome=d.nome;
+    $('dkok').disabled=true;
+    let trovate;
+    try{trovate=await cercaDeck(d.carte)}catch(e){$('dkok').disabled=false;return $('dkm').textContent=L('Controllo non riuscito: ','Check failed: ')+e.message+L('. Controlla la connessione e riprova.','. Check your connection and try again.')}
+    dkRis=confronta(d.carte,trovate);dkRis.nf.push(...d.bad);dkRis.salt=d.salt;
+    mostraDeck();
+  };
+}
+function mostraDeck(){
+  const r=dkRis,tot=x=>x.reduce((t,i)=>t+i.q,0),ho=[...r.ok,...r.manca].reduce((t,i)=>t+i.h,0),serve=tot(r.ok)+tot(r.manca),mancano=r.manca.reduce((t,i)=>t+i.m,0),valore=r.manca.reduce((t,i)=>t+i.c.eur*i.m,0);
+  const pz=serve?Math.round(ho*100/serve):100;
+  const voce=(i,manca)=>`<div class="dk"><img src="${esc((i.c.img||'').replace('/normal/','/small/'))}" alt="" loading="lazy"><span><b>${esc(i.c.name)}</b><span class="mute">${manca?(i.h?L(`ne hai ${i.h} su ${i.q}`,`you have ${i.h} of ${i.q}`)+' · ':'')+L(`mancano ${i.m}`,`${i.m} missing`)+(i.wl?' · '+L('già nella Wish List','already in Wish List'):''):i.q+'× · '+esc(i.dove.join(', '))}</span></span><span class="dkp">${manca?(i.c.eur?fv(i.c.eur*i.m):L('prezzo n/d','price n/a')):''}</span></div>`;
+  apri(`<h2>${dkNome?esc(dkNome):L('Controllo decklist','Decklist check')}</h2>`+
+    `<div class="dks"><b>${pz}%</b><span>${L(`Hai ${ho} carte su ${serve}`,`You have ${ho} of ${serve} cards`)}<br><span class="mute">${mancano?L(`Ne mancano ${mancano}, valore ${v12(valore)}`,`${mancano} missing, worth ${v12(valore)}`):L('Hai già tutto il mazzo','You already have the whole deck')}</span></span></div>`+
+    (mancano?`<button class="oro" id="dkw">${L(`Aggiungi le ${mancano} mancanti alla Wish List`,`Add the ${mancano} missing to the Wish List`)}</button><button class="row" id="dkc"><i>${ico.lista}</i><span><b>${L('Copia l\'elenco delle mancanti','Copy the missing list')}</b><span class="mute">${L('Da incollare, per esempio, nella lista dei desideri di Cardmarket','To paste, for example, into a Cardmarket wants list')}</span></span>›</button>`:'')+
+    `<button class="row" id="dkn2"><i>${ico.cerca}</i><span><b>${L('Controlla un\'altra lista','Check another list')}</b></span>›</button>`+
+    (r.manca.length?`<h3>${L('Mancanti','Missing')} (${mancano})</h3>`+r.manca.map(i=>voce(i,1)).join(''):'')+
+    (r.ok.length?`<h3>${L('Già possedute','Already owned')} (${tot(r.ok)})</h3>`+r.ok.map(i=>voce(i,0)).join(''):'')+
+    (r.base.length?`<h3>${L('Terre base','Basic lands')} (${tot(r.base)})</h3><p class="mute">${L('Non contate tra le mancanti: di solito si hanno già.','Not counted as missing: you usually have them already.')} ${esc(r.base.map(i=>i.q+' '+i.c.name).join(', '))}</p>`:'')+
+    (r.nf.length?`<h3>${L('Righe non riconosciute','Lines not recognised')} (${r.nf.length})</h3><p class="mute">${esc(r.nf.join(', '))}</p>`:'')+
+    (r.salt?`<p class="mute">${L(`${r.salt>1?'Saltate '+r.salt+' carte':'Saltata 1 carta'} della sezione Maybeboard o dei token.`,`Skipped ${r.salt} card${r.salt>1?'s':''} from the Maybeboard or tokens section.`)}</p>`:'')+
+    `<p class="mute">${L('Conta le copie in tutte le cartelle (anche negli altri mazzi), tranne Wish List e carte segnate come mancanti. Va bene qualsiasi edizione. Prezzi: euro di Scryfall.','Counts copies in every folder (other decks too), except Wish Lists and cards marked as missing. Any printing counts. Prices: Scryfall euro prices.')}</p><p id="dkm" class="mute"></p>`);
+  $('dkn2').onclick=decklist;
+  if(!mancano)return;
+  $('dkc').onclick=async()=>{
+    const txt=r.manca.map(i=>i.m+' '+i.c.name).join('\n');
+    try{await navigator.clipboard.writeText(txt);$('dkm').textContent=L('Elenco copiato.','List copied.')}catch(e){$('dkm').textContent=txt}
+  };
+  $('dkw').onclick=()=>{
+    const liste=['Wish List',...folders().filter(p=>p.startsWith('Wish List/')&&p.split('/').length===2)],nuova=dkNome&&!liste.includes('Wish List/'+dkNome.replaceAll('/','-'));
+    apri(`<h2>${L('In quale Wish List?','Which Wish List?')}</h2>`+(nuova?`<button class="row" data-w="${esc('Wish List/'+dkNome.replaceAll('/','-'))}"><i>${ico.piu}</i><span><b>${L('Nuova lista','New list')}: ${esc(dkNome)}</b><span class="mute">${L('Una lista solo per questo mazzo','A list just for this deck')}</span></span>›</button>`:'')+
+      liste.map(p=>`<button class="row" data-w="${esc(p)}"><i>${ico.stella}</i><span><b>${p==='Wish List'?'Wish List':esc(p.split('/')[1])}</b></span>›</button>`).join(''));
+    add.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>aggiungiMancanti(b.dataset.w));
+  };
+}
+function aggiungiMancanti(dest){
+  if(dest!=='Wish List'&&!folders().includes(dest))db.folders.push(dest);
+  const w=db.places[dest]??=[];let n=0;
+  for(const i of dkRis.manca){
+    db.cards[i.c.id]??=i.c;
+    const x=w.find(x=>db.cards[x.id]?.oid===i.c.oid);
+    if(x){if(x.q<i.m){n+=i.m-x.q;x.q=i.m}continue}
+    w.push({id:i.c.id,q:i.m});n+=i.m;
+  }
+  save();add.close();menu(dest);scrollTo(0,0);
+  $('msg').textContent=L(`Aggiunte ${n} carte alla Wish List. La collezione non cambia.`,`Added ${n} cards to the Wish List. Your collection is unchanged.`);
 }
 // ---------- Marketplace ----------
 let mtab='smart';
@@ -1389,15 +1674,27 @@ function potenzia(inp){
   const metti=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus()};
   if(SR){
     const m=document.createElement('button');m.type='button';m.innerHTML=IMIC;m.setAttribute('aria-label',L('Voce','Voice'));k.append(m);
-    m.onclick=()=>{const r=new SR();r.lang=foto?'en-US':EN?'en-US':'it-IT';r.interimResults=false;m.classList.add('on');r.onresult=e=>metti(e.results[0][0].transcript.trim());r.onend=r.onerror=()=>m.classList.remove('on');try{r.start()}catch(e){m.classList.remove('on')}};
+    m.onclick=()=>{
+      if(m.det)return m.det.stop();
+      const ph=inp.placeholder,prima=inp.value;
+      m.classList.add('on');box.classList.add('ascolta');inp.value='';
+      inp.placeholder=L('Ascolto… tocca di nuovo il microfono per fermare','Listening… tap the microphone again to stop');
+      m.det=dettatura({el:m,
+        lang:foto||EN?'en-US':'it-IT',
+        onText:(p,t)=>{inp.value=foto?(inp.multi?p.join(' · '):p[p.length-1]||''):t},
+        onErr:()=>{inp.placeholder=L('Microfono non disponibile','Microphone not available')},
+        onFine:(p,t)=>{
+          m.det=null;m.classList.remove('on');box.classList.remove('ascolta');inp.placeholder=ph;
+          if(!t){inp.value=prima;return}
+          if(foto&&p.length>1&&inp.multi){inp.value='';return inp.multi(p)}
+          metti(foto?p[p.length-1]||'':t);
+        }
+      });
+    };
   }
   if(foto){
-    const c=document.createElement('button');c.type='button';c.innerHTML=ICAM;c.setAttribute('aria-label',L('Foto','Photo'));k.append(c);
-    const f=document.createElement('input');f.type='file';f.accept='image/*';f.hidden=true;k.append(f);
-    c.onclick=()=>f.click();
-    f.onchange=async()=>{const file=f.files[0];f.value='';if(!file)return;const ph=inp.placeholder;inp.value='';inp.placeholder=L('Leggo la foto…','Reading the photo…');c.classList.add('on');
-      try{const n=await leggiFoto(file);inp.placeholder=ph;n?metti(n):inp.placeholder=L('Nome non letto: prova un\'altra foto','Name not read: try another photo')}
-      catch(e){inp.placeholder=L('Foto non leggibile: controlla la connessione','Photo not readable: check the connection')}finally{c.classList.remove('on')}};
+    const c=document.createElement('button');c.type='button';c.innerHTML=ICAM;c.setAttribute('aria-label',L('Scansiona','Scan'));k.append(c);
+    c.onclick=()=>inp.aggiungi?scan(inp.aggiungi):scan(null,card=>metti(card.name));
   }
 }
 new MutationObserver(()=>document.querySelectorAll('input.sv:not([data-sv]),input.svm:not([data-sv])').forEach(potenzia)).observe(document.body,{childList:true,subtree:true});
