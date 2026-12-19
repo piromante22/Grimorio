@@ -319,6 +319,30 @@ dialog h2{font:600 20px 'Cinzel',Georgia,serif;color:#FFE2A0;letter-spacing:.04e
 .tile small{font:500 14px 'Inter',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#d9d5cc}
 .tile.big b{font-weight:600}
 .pz{white-space:nowrap}.fo{flex:none}
+/* versione 24: la Home sta tutta in una schermata e non scorre (finché non si cerca una carta) */
+body.home:not(:has(#cerca:not(:placeholder-shown))){height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+html:has(body.home:not(:has(#cerca:not(:placeholder-shown)))){overflow:hidden}
+body.home:not(:has(#cerca:not(:placeholder-shown)))>*{flex:none}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #legale{display:none}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #msg:empty,body.home:not(:has(#cerca:not(:placeholder-shown))) #fab{display:none}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #tot{margin:0}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #ver{margin:6px 0 0!important;font-size:12px}
+body.home:not(:has(#cerca:not(:placeholder-shown))) .svb:has(#cerca){margin:8px 0}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #nav{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+body.home #nav .smartx{flex:none;margin:0;padding:12px 16px;gap:12px}
+body.home #nav .sm-i{width:46px;height:46px}body.home #nav .sm-i .i{width:24px;height:24px}
+body.home #nav .sm-t b{font-size:16px;margin:2px 0}
+body.home #nav .sm-t span{font-size:13px}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #nav .due.grande{flex:1 1 auto;min-height:64px;margin:0;grid-template-rows:1fr}
+body.home:not(:has(#cerca:not(:placeholder-shown))) #nav .due.grande .tile{height:auto;min-height:0}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.strip::-webkit-scrollbar{display:none}
+.strip:empty{display:none}
+.strip .row{flex:none;width:auto;max-width:78%;margin:0;padding:8px 14px;gap:10px;box-shadow:none}
+.strip .row b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .row .mute{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .row>span{min-width:0}
+.strip .row i .i{width:22px;height:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* versione 20: comandante in evidenza, + nel campo di ricerca */
 /* versione 24: + a sinistra del campo di ricerca, separato, con scritta */
@@ -600,7 +624,7 @@ function avviso(){
 }
 function homeTop(){
   const tile=p=>{const u=copertine(p)[0];return `<button class="tile" data-p="${p}" style="background-image:linear-gradient(transparent 45%,#000000d0),${u?`url(${u})`:`var(${p==='Mazzi'?'--deckbox':'--binder'})`}"><span>${icone[p]} ${esc(titolo(p))}<br><small>${conta(p)} ${L('carte','cards')}</small></span>›</button>`};
-  return avviso()+smartCard()+`<div class="due grande">${tile('Mazzi')}${tile('Trade binder')}</div>`;
+  return smartCard()+`<div class="due grande">${tile('Mazzi')}${tile('Trade binder')}</div>`;
 }
 function vetrina(){
   const v=new Map();
@@ -641,7 +665,7 @@ function menu(sel='',indietro){
   let sub=spec?[]:folders().filter(p=>p.startsWith(pre)&&!p.slice(pre.length).includes('/')&&p!==cur);
   const testa=cur?`<div class="testa"><button class="back" data-p="${esc(spec?'':up)}" aria-label="Indietro">${ico.indietro}</button><h2>${cur==='#'?'Trades':cur==='%'?'Marketplace':esc(cur.split('/').map(titolo).join(' › '))}</h2>${cur==='#'?'':`<button class="piu" data-altro aria-label="Altro">${ico.altro}</button>`}</div>`:'';
   let corpo='';
-  if(!cur)corpo=homeTop()+sub.filter(p=>!['Collezione','Mazzi','Wish List','Trade binder'].includes(p)&&(p!=='Trade'||db.places.Trade?.length)).map(riga).join('');
+  if(!cur)corpo=homeTop()+`<div class="strip">${avviso()}${sub.filter(p=>!['Collezione','Mazzi','Wish List','Trade binder'].includes(p)&&(p!=='Trade'||db.places.Trade?.length)).map(riga).join('')}</div>`;
   else if(!spec){
     if(cur==='Collezione'){corpo+=collTop();sub=[]}
     if(wl){corpo+=wlTop();sub=[]}
