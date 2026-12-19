@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 17"). Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 19"). Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -58,7 +58,10 @@ Inglese predefinito, italiano a scelta (pulsante Lingua). Il testo scritto nel c
 
 ## Grafica
 
-- Solo nero e oro. Niente blu né emoji, con una sola eccezione decisa dall'utente: l'immagine della Home (`--portal`, cassaforte con vortice blu). Pulsanti, testi e icone restano nero e oro: le icone sono SVG a linea (classe `.i`, tratto dorato).
+- Versione 19: grafica "modello A, Luxury Collector" scelta dall'utente (anteprime in `anteprima.html`). Colori: fondo #0B0B0D, superfici #17171B e #242429, oro #E5B85C e #FFE2A0, testo #F5F2EA e #A6A6AE, verde #43C99A, arancio #F0A84B, rosso #E36565. Caratteri: Cinzel per i titoli, Inter per il resto (Google Fonts). Lo strato di stile è il blocco CSS che inizia con `/* versione 19` in fondo allo `<style>`.
+- Logo nuovo (carta dorata con spirale) nel `<h1>` (letto da `LOGO`) e come icona. Il vecchio logo a ventola non va più usato.
+- Solo nero e oro. Niente blu né emoji, con una sola eccezione decisa dall'utente: l'illustrazione della Home (`--portal`, ora il vortice verde e oro con carte). Sopra il vortice `vetrina()` mostra le 3 carte di maggior valore disponibili allo scambio o alla vendita: immagini Scryfall intere, diritte, non modificate. Pulsanti, testi e icone restano nero e oro: le icone sono SVG a linea (classe `.i`, tratto dorato).
+- Originali del logo e delle illustrazioni: file del progetto `anteprima-grafica/originali/`.
 - Le immagini decorative dell'app sono state schiarite (versione 14); quelle delle carte di Scryfall non si toccano. Immagini di riferimento dell'utente e logo (vortice dorato con serratura): nelle variabili CSS `--vault`, `--portal`, `--deckbox`, `--binder`, `--binders`, `--decks` e nel titolo.
 - Tutto deve essere navigabile: toccando un elemento si va alla pagina corrispondente. Barra in basso: Home, Collezione, Trades, Wish List, Market.
 
