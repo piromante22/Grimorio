@@ -177,6 +177,8 @@ body.spec .svb:has(#cerca),body.spec #grid,body.spec #tot{display:none}
 .tile.big{display:flex;height:150px;width:100%;margin:8px 0;font-size:20px}
 .blocco{background:#15110b;border-radius:18px;padding:16px;margin:14px 0}
 .bt{display:flex;gap:12px;align-items:center;margin-bottom:12px}.bt>i{font-style:normal}.bt>i .i{width:32px;height:32px}.bt b{display:block;font:700 19px Georgia,serif;color:#f6e7bd}.bt span{display:block}
+.dk{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #2a2110}.dk img{width:46px;border-radius:3px;flex:none}.dk>span{flex:1;min-width:0}.dk b{display:block;font-size:15px}.dkp{flex:none;color:var(--acc);font-weight:700}
+.dks{display:flex;gap:14px;align-items:center;margin:8px 0 14px}.dks>b{font-size:34px;color:var(--acc)}
 .oro{background:linear-gradient(#e8c768,#b78a2c);color:#1a1405;font-weight:700;border:0;width:100%;padding:14px;font-size:17px}
 .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tre button{display:flex;flex-direction:column;align-items:center;padding:12px 4px;font-size:14px;background:#0e0b06;border:0}.tre b{font-size:26px;color:#e3b64f}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.sw button{height:64px;border:2px solid transparent;color:#f6e7bd;font-size:13px;display:flex;align-items:flex-end;justify-content:center}.sw button.on{border-color:#e3b64f}
@@ -261,7 +263,7 @@ dialog h3{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#a89c
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e3b64f">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e3b64f">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 17 · gli scambi aggiornano la collezione</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 18 · controlla una decklist</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -1332,7 +1334,7 @@ function azione(a){
   const f={nd:nuovoMazzo,nb:nuovoBinder,nw:nuovaWL,
     scan:()=>dove(()=>serve(scan)),scrivi:()=>dove(()=>serve(scrivi)),voce:()=>dove(()=>serve(voce)),set:()=>dove(()=>serve(setCompleto)),
     lista:()=>importa__(false),mb:()=>importa__(true),
-    nuova:nuovaCartella,cop:copertina,col:()=>coloreBinder(cur),lingua:()=>$('lingua').onclick(),
+    nuova:nuovaCartella,deck:decklist,cop:copertina,col:()=>coloreBinder(cur),lingua:()=>$('lingua').onclick(),
     salva:()=>{add.close();$('exp').onclick()},rip:()=>{add.close();$('rip').click()},undo:()=>{add.close();$('annulla').onclick()},
     prezzi:()=>{add.close();$('agg').onclick()},valute:valuteDlg,
     filtri:()=>$('filtri').onclick(),visuale:()=>$('visuale').onclick(),multi:()=>{add.close();$('multi').onclick()},
@@ -1346,7 +1348,8 @@ function piuMenu(){
   if(cur.startsWith('Wish List'))h+=`<h3>${L('Crea','Create')}</h3>`+voce_('nw',L('Nuova Wish List','New wishlist'),ico.stella,L('Anche una per ogni mazzo','You can make one for each deck'));
   h+=`<h3>${L('Aggiungi carte','Add cards')}${qui()?' · '+esc(titolo(cur.split('/').pop())):''}</h3>`+
     voce_('scan',L('Scansiona carta','Scan card'),ico.cam)+voce_('scrivi',L('Cerca per nome','Search by name'),ico.cerca,L('Anche con il codice, es. ACR 49','Also by code, e.g. ACR 49'))+voce_('voce',L('Ricerca vocale','Voice search'),ico.mic)+
-    voce_('lista',L('Importa lista','Import list'),ico.lista)+voce_('mb',L('Importa da ManaBox','Import from ManaBox'),ico.scatola)+voce_('set',L('Aggiungi set completo','Add complete set'),ico.set);
+    voce_('lista',L('Importa lista','Import list'),ico.lista)+voce_('mb',L('Importa da ManaBox','Import from ManaBox'),ico.scatola)+voce_('set',L('Aggiungi set completo','Add complete set'),ico.set)+
+    `<h3>${L('Strumenti','Tools')}</h3>`+voce_('deck',L('Controlla una decklist','Check a decklist'),ico.spunta,L('Cosa hai già e cosa ti manca','What you have and what is missing'));
   apri(`<h2>${L('Aggiungi','Add')}</h2>`+h);collega();
 }
 $('piuF').onclick=piuMenu;
@@ -1398,6 +1401,135 @@ function nuovaWL(){
   apri(`<h2>${L('Nuova Wish List','New wishlist')}</h2>`+campo('nwz',L('Nome della lista','List name'))+`<button class="oro" id="okw">${L('Crea la lista','Create list')}</button>`+(mazzi().length?`<h3>${L('Oppure una lista per un mazzo','Or a list for a deck')}</h3>`+mazzi().map(p=>`<button class="row" data-m="${esc(p.split('/').pop())}"><i>${ico.mazzo}</i><span><b>${esc(p.split('/').pop())}</b></span>›</button>`).join(''):''));
   $('okw').onclick=()=>crea($('nwz').value);
   add.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>crea(b.dataset.m));
+}
+// ---------- Controlla decklist: carte possedute e mancanti ----------
+let dkTesto='',dkNome='',dkRis=null;
+const DK_SEZ=/^(deck|main|maindeck|main deck|mainboard|commander|commanders|companion|sideboard|side|maybeboard|maybe|considering|tokens?|about)\s*:?$/i;
+function leggiDeck(txt){
+  const righe=txt.split(/\r?\n/).map(s=>s.trim()),carte=new Map(),bad=[];let sez='main',nome='',salt=0;
+  const metti=(n,q)=>{
+    n=n.replace(/\s+\*[A-Z]+\*/g,'').replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\^[^^]*\^/g,'').replace(/\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?\s*$/,'').replace(/\s*\/{2,3}\s*/g,' // ').trim();
+    if(!n)return;
+    if(sez==='maybe'){salt+=q;return}
+    const k=norm(n),x=carte.get(k);x?x.q+=q:carte.set(k,{n,q});
+  };
+  const h=(righe[0]||'').toLowerCase().split(',').map(x=>x.replace(/^"|"$/g,'').trim());
+  if(righe[0]?.includes(',')&&h.includes('name')){
+    const sp=l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,'').replace(/""/g,'"')),iN=h.indexOf('name'),iQ=['count','quantity','qty','amount'].map(k=>h.indexOf(k)).find(i=>i>=0)??-1;
+    for(const l of righe.slice(1))if(l){const c=sp(l);metti(c[iN]||'',Math.max(1,parseInt(c[iQ])||1))}
+    return {carte:[...carte.values()],bad,nome,salt};
+  }
+  for(const l of righe){
+    if(!l||l.startsWith('//')||l.startsWith('#'))continue;
+    const s=l.match(DK_SEZ);
+    if(s){const w=s[1].toLowerCase();sez=/^(maybe|considering|tokens?)/.test(w)?'maybe':w==='about'?'about':'main';continue}
+    if(sez==='about'){const m=l.match(/^name\s+(.+)/i);if(m)nome=m[1];continue}
+    const m=l.match(/^(SB:\s*)?(\d+)\s*x?\s+(.+)$/i);
+    if(m){metti(m[3],+m[2]);continue}
+    if(/\(\d+\)\s*$/.test(l)||/:$/.test(l))continue;
+    /[a-z]/i.test(l)?metti(l,1):bad.push(l);
+  }
+  return {carte:[...carte.values()],bad,nome,salt};
+}
+async function cercaDeck(carte){
+  const trovate=new Map(),prima=new Set(Object.keys(db.cards)),nuove=[];
+  const chiedi_=async lista=>{
+    const persi=[];
+    for(let i=0;i<lista.length;i+=75){
+      $('dkm').textContent=L('Cerco le carte su Scryfall…','Looking up the cards on Scryfall…')+` ${Math.min(i+75,lista.length)}/${lista.length}`;
+      const part=lista.slice(i,i+75),res=await api('https://api.scryfall.com/cards/collection',{identifiers:part.map(x=>({name:x.cerca}))});
+      const found=(res.data||[]).map(c=>{const d=slim(c);if(!prima.has(d.id))nuove.push(d.id);return d});
+      for(const x of part){
+        const k=norm(x.cerca),c=found.find(c=>norm(c.name)===k||norm(c.name.split(' // ')[0])===k);
+        c?trovate.set(x.k,c):persi.push(x);
+      }
+    }
+    return persi;
+  };
+  const persi=(await chiedi_(carte.map(x=>({k:norm(x.n),cerca:x.n})))).filter(x=>x.cerca.includes(' // ')).map(x=>({k:x.k,cerca:x.cerca.split(' // ')[0]}));
+  if(persi.length)await chiedi_(persi);
+  for(const id of nuove)if(!prima.has(id))delete db.cards[id];
+  return trovate;
+}
+function confronta(carte,trovate){
+  const own=new Map(),dove=new Map(),wl=new Set();
+  for(const [p,l] of Object.entries(db.places))for(const r of l){
+    const o=db.cards[r.id]?.oid;if(!o)continue;
+    if(isWL(p)){wl.add(o);continue}
+    if(r.m)continue;
+    own.set(o,(own.get(o)||0)+r.q);
+    const d=dove.get(o)||new Map();d.set(p,(d.get(p)||0)+r.q);dove.set(o,d);
+  }
+  const ris={ok:[],manca:[],base:[],nf:[]};
+  for(const x of carte){
+    const c=trovate.get(norm(x.n));
+    if(!c){ris.nf.push(x.n);continue}
+    const h=Math.min(own.get(c.oid)||0,x.q),it={c,q:x.q,h,m:x.q-h,wl:wl.has(c.oid),dove:[...(dove.get(c.oid)||[])].map(([p,q])=>q+'× '+p.split('/').map(titolo).join(' › '))};
+    /\bBasic\b/.test(c.type)&&/\bLand\b/.test(c.type)?ris.base.push(it):it.m?ris.manca.push(it):ris.ok.push(it);
+  }
+  const byName=(a,b)=>a.c.name.localeCompare(b.c.name);
+  ris.manca.sort((a,b)=>(b.c.eur*b.m)-(a.c.eur*a.m)||byName(a,b));ris.ok.sort(byName);ris.base.sort(byName);
+  return ris;
+}
+function decklist(){
+  apri(`<h2>${L('Controlla una decklist','Check a decklist')}</h2><p class="mute">${L('Incolla la lista del mazzo: va bene quella esportata da Moxfield, Arena, MTGO o Archidekt, oppure un semplice elenco come "4 Lightning Bolt". Ti mostro quali carte hai già e quali ti mancano.','Paste the deck list: exports from Moxfield, Arena, MTGO or Archidekt all work, or a simple list like "4 Lightning Bolt". You will see which cards you already have and which are missing.')}</p>`+
+    campo('dkn',L('Nome del mazzo (facoltativo)','Deck name (optional)'))+
+    `<textarea id="dkt" rows="8" placeholder="1 Sol Ring&#10;4 Lightning Bolt&#10;1 Arcane Signet (CMR) 297"></textarea>`+
+    `<button class="row" id="dkf"><i>${ico.lista}</i><span><b>${L('Da un file','From a file')}</b><span class="mute">${L('.txt o .csv (anche il CSV di Moxfield)','.txt or .csv (Moxfield CSV too)')}</span></span>›</button><input type="file" id="dkfile" accept=".txt,.csv,.dek,text/plain" hidden>`+
+    `<button class="oro" id="dkok">${L('Controlla','Check')}</button><p id="dkm" class="mute"></p>`);
+  $('dkt').value=dkTesto;$('dkn').value=dkNome;
+  $('dkf').onclick=()=>$('dkfile').click();
+  $('dkfile').onchange=async e=>{const f=e.target.files[0];if(f){$('dkt').value=await f.text();$('dkn').value||=f.name.replace(/\.(txt|csv|dek)$/i,'')}};
+  $('dkok').onclick=async()=>{
+    dkTesto=$('dkt').value;dkNome=$('dkn').value.trim();
+    const d=leggiDeck(dkTesto);
+    if(!d.carte.length)return $('dkm').textContent=L('Non trovo carte nella lista. Ogni riga deve avere quantità e nome, es. "4 Lightning Bolt".','No cards found in the list. Each line needs a quantity and a name, e.g. "4 Lightning Bolt".');
+    if(d.nome&&!dkNome)dkNome=d.nome;
+    $('dkok').disabled=true;
+    let trovate;
+    try{trovate=await cercaDeck(d.carte)}catch(e){$('dkok').disabled=false;return $('dkm').textContent=L('Controllo non riuscito: ','Check failed: ')+e.message+L('. Controlla la connessione e riprova.','. Check your connection and try again.')}
+    dkRis=confronta(d.carte,trovate);dkRis.nf.push(...d.bad);dkRis.salt=d.salt;
+    mostraDeck();
+  };
+}
+function mostraDeck(){
+  const r=dkRis,tot=x=>x.reduce((t,i)=>t+i.q,0),ho=[...r.ok,...r.manca].reduce((t,i)=>t+i.h,0),serve=tot(r.ok)+tot(r.manca),mancano=r.manca.reduce((t,i)=>t+i.m,0),valore=r.manca.reduce((t,i)=>t+i.c.eur*i.m,0);
+  const pz=serve?Math.round(ho*100/serve):100;
+  const voce=(i,manca)=>`<div class="dk"><img src="${esc((i.c.img||'').replace('/normal/','/small/'))}" alt="" loading="lazy"><span><b>${esc(i.c.name)}</b><span class="mute">${manca?(i.h?L(`ne hai ${i.h} su ${i.q}`,`you have ${i.h} of ${i.q}`)+' · ':'')+L(`mancano ${i.m}`,`${i.m} missing`)+(i.wl?' · '+L('già nella Wish List','already in Wish List'):''):i.q+'× · '+esc(i.dove.join(', '))}</span></span><span class="dkp">${manca?(i.c.eur?fv(i.c.eur*i.m):L('prezzo n/d','price n/a')):''}</span></div>`;
+  apri(`<h2>${dkNome?esc(dkNome):L('Controllo decklist','Decklist check')}</h2>`+
+    `<div class="dks"><b>${pz}%</b><span>${L(`Hai ${ho} carte su ${serve}`,`You have ${ho} of ${serve} cards`)}<br><span class="mute">${mancano?L(`Ne mancano ${mancano}, valore ${v12(valore)}`,`${mancano} missing, worth ${v12(valore)}`):L('Hai già tutto il mazzo','You already have the whole deck')}</span></span></div>`+
+    (mancano?`<button class="oro" id="dkw">${L(`Aggiungi le ${mancano} mancanti alla Wish List`,`Add the ${mancano} missing to the Wish List`)}</button><button class="row" id="dkc"><i>${ico.lista}</i><span><b>${L('Copia l\'elenco delle mancanti','Copy the missing list')}</b><span class="mute">${L('Da incollare, per esempio, nella lista dei desideri di Cardmarket','To paste, for example, into a Cardmarket wants list')}</span></span>›</button>`:'')+
+    `<button class="row" id="dkn2"><i>${ico.cerca}</i><span><b>${L('Controlla un\'altra lista','Check another list')}</b></span>›</button>`+
+    (r.manca.length?`<h3>${L('Mancanti','Missing')} (${mancano})</h3>`+r.manca.map(i=>voce(i,1)).join(''):'')+
+    (r.ok.length?`<h3>${L('Già possedute','Already owned')} (${tot(r.ok)})</h3>`+r.ok.map(i=>voce(i,0)).join(''):'')+
+    (r.base.length?`<h3>${L('Terre base','Basic lands')} (${tot(r.base)})</h3><p class="mute">${L('Non contate tra le mancanti: di solito si hanno già.','Not counted as missing: you usually have them already.')} ${esc(r.base.map(i=>i.q+' '+i.c.name).join(', '))}</p>`:'')+
+    (r.nf.length?`<h3>${L('Righe non riconosciute','Lines not recognised')} (${r.nf.length})</h3><p class="mute">${esc(r.nf.join(', '))}</p>`:'')+
+    (r.salt?`<p class="mute">${L(`${r.salt>1?'Saltate '+r.salt+' carte':'Saltata 1 carta'} della sezione Maybeboard o dei token.`,`Skipped ${r.salt} card${r.salt>1?'s':''} from the Maybeboard or tokens section.`)}</p>`:'')+
+    `<p class="mute">${L('Conta le copie in tutte le cartelle (anche negli altri mazzi), tranne Wish List e carte segnate come mancanti. Va bene qualsiasi edizione. Prezzi: euro di Scryfall.','Counts copies in every folder (other decks too), except Wish Lists and cards marked as missing. Any printing counts. Prices: Scryfall euro prices.')}</p><p id="dkm" class="mute"></p>`);
+  $('dkn2').onclick=decklist;
+  if(!mancano)return;
+  $('dkc').onclick=async()=>{
+    const txt=r.manca.map(i=>i.m+' '+i.c.name).join('\n');
+    try{await navigator.clipboard.writeText(txt);$('dkm').textContent=L('Elenco copiato.','List copied.')}catch(e){$('dkm').textContent=txt}
+  };
+  $('dkw').onclick=()=>{
+    const liste=['Wish List',...folders().filter(p=>p.startsWith('Wish List/')&&p.split('/').length===2)],nuova=dkNome&&!liste.includes('Wish List/'+dkNome.replaceAll('/','-'));
+    apri(`<h2>${L('In quale Wish List?','Which Wish List?')}</h2>`+(nuova?`<button class="row" data-w="${esc('Wish List/'+dkNome.replaceAll('/','-'))}"><i>${ico.piu}</i><span><b>${L('Nuova lista','New list')}: ${esc(dkNome)}</b><span class="mute">${L('Una lista solo per questo mazzo','A list just for this deck')}</span></span>›</button>`:'')+
+      liste.map(p=>`<button class="row" data-w="${esc(p)}"><i>${ico.stella}</i><span><b>${p==='Wish List'?'Wish List':esc(p.split('/')[1])}</b></span>›</button>`).join(''));
+    add.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>aggiungiMancanti(b.dataset.w));
+  };
+}
+function aggiungiMancanti(dest){
+  if(dest!=='Wish List'&&!folders().includes(dest))db.folders.push(dest);
+  const w=db.places[dest]??=[];let n=0;
+  for(const i of dkRis.manca){
+    db.cards[i.c.id]??=i.c;
+    const x=w.find(x=>db.cards[x.id]?.oid===i.c.oid);
+    if(x){if(x.q<i.m){n+=i.m-x.q;x.q=i.m}continue}
+    w.push({id:i.c.id,q:i.m});n+=i.m;
+  }
+  save();add.close();menu(dest);scrollTo(0,0);
+  $('msg').textContent=L(`Aggiunte ${n} carte alla Wish List. La collezione non cambia.`,`Added ${n} cards to the Wish List. Your collection is unchanged.`);
 }
 // ---------- Marketplace ----------
 let mtab='smart';
