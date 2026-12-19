@@ -261,7 +261,7 @@ dialog h3{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#a89c
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e3b64f">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e3b64f">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 16 · voce continua e scan dal vivo</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 17 · gli scambi aggiornano la collezione</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -1009,6 +1009,56 @@ function vendute(){
     save();menu(cur);vendute();
   });
 }
+// Scambi che aggiornano la collezione (versione 17).
+// Alla conclusione: le carte date escono dalla collezione, quelle ricevute entrano in DEST_SCAMBIO
+// e, se erano nella Wish List, ne escono. Tutto viene annotato in t.mov per poter riaprire lo scambio.
+const DEST_SCAMBIO='Collezione';
+const isWL=p=>p==='Wish List'||p.startsWith('Wish List/');
+function ordineDare(p){return p==='Trade binder'||p.startsWith('Trade binder/')?0:p.startsWith('Vendite/In vendita')?1:p==='Collezione'?2:p.startsWith('Mazzi')?4:3}
+function togli1(p,r){r.q--;if(r.q<=0)db.places[p].splice(db.places[p].indexOf(r),1)}
+function rimetti(p,r){const l=db.places[p]??=[],same=l.find(x=>x.id===r.id&&!!x.f===!!r.f&&!x.m&&(x.l||'')===(r.l||'')&&(x.cond||'')===(r.cond||'')&&x.av===r.av);same?same.q++:l.push({...r,q:1})}
+function chiudiScambio(t){
+  const dai=t.l[0].filter(c=>c.id),ricevi=t.l[1].filter(c=>c.id),vecchie=t.l[0].length+t.l[1].length-dai.length-ricevi.length;
+  if(!confirm(L(`Concludere lo scambio?\n\n${dai.length} carte usciranno dalla collezione e ${ricevi.length} entreranno in ${DEST_SCAMBIO}.`,`Complete the trade?\n\n${dai.length} cards will leave your collection and ${ricevi.length} will go into ${DEST_SCAMBIO}.`)+(vecchie?'\n\n'+L(`${vecchie} carte aggiunte prima della versione 17 non possono essere aggiornate da sole.`,`${vecchie} cards added before version 17 cannot be updated automatically.`):'')))return false;
+  copia();
+  const mov={tolte:[],messe:[],wl:[]},mancano=[];
+  for(const c of dai){
+    const oid=db.cards[c.id]?.oid,cand=[];
+    for(const [p,l] of Object.entries(db.places))if(!isWL(p))for(const r of l)if(!r.m&&r.q>0){
+      const k=r.id===c.id&&!!r.f===!!c.f?0:r.id===c.id?1:oid&&db.cards[r.id]?.oid===oid?2:-1;
+      if(k>=0)cand.push({p,r,k:k*10+ordineDare(p)});
+    }
+    cand.sort((a,b)=>a.k-b.k);
+    const x=cand[0];
+    if(!x){mancano.push(c.n);continue}
+    const {q,...resto}=x.r;
+    mov.tolte.push({p:x.p,r:resto});togli1(x.p,x.r);
+  }
+  for(const c of ricevi){
+    const l=db.places[DEST_SCAMBIO]??=[],same=l.find(r=>r.id===c.id&&!!r.f===!!c.f&&!r.m&&!r.cond&&!r.av&&!r.l);
+    same?same.q++:l.push({id:c.id,q:1,f:c.f});
+    mov.messe.push({p:DEST_SCAMBIO,id:c.id,f:c.f});
+    const oid=db.cards[c.id]?.oid;
+    for(const [p,wl] of Object.entries(db.places))if(isWL(p)){
+      const r=wl.find(r=>r.q>0&&(r.id===c.id||(r.any!==false&&oid&&db.cards[r.id]?.oid===oid)));
+      if(r){const {q,...resto}=r;mov.wl.push({p,r:resto});togli1(p,r);break}
+    }
+  }
+  t.mov=mov;t.done=Date.now();
+  alert(L(`Collezione aggiornata: ${mov.tolte.length} carte tolte, ${mov.messe.length} aggiunte in ${DEST_SCAMBIO}`,`Collection updated: ${mov.tolte.length} cards removed, ${mov.messe.length} added to ${DEST_SCAMBIO}`)+(mov.wl.length?L(`, ${mov.wl.length} tolte dalla Wish List`,`, ${mov.wl.length} removed from the Wish List`):'')+'.'+(mancano.length?'\n\n'+L('Non trovate nella collezione (nessuna modifica): ','Not found in your collection (nothing changed): ')+mancano.join(', '):''));
+  return true;
+}
+function riapriScambio(t){
+  if(!t.mov){t.done=0;return true}
+  if(!confirm(L('Riaprire lo scambio? La collezione torna com\'era prima di concluderlo.','Reopen the trade? Your collection goes back to how it was before you completed it.')))return false;
+  copia();
+  const {tolte,messe,wl}=t.mov;
+  for(const x of tolte)rimetti(x.p,x.r);
+  for(const x of wl)rimetti(x.p,x.r);
+  for(const x of messe){const l=db.places[x.p]||[],r=l.find(r=>r.id===x.id&&!!r.f===!!x.f&&!r.m)||l.find(r=>r.id===x.id&&!r.m);if(r)togli1(x.p,r)}
+  delete t.mov;t.done=0;
+  return true;
+}
 let ti=null;
 const somma=l=>l.reduce((t,c)=>t+c.p,0);
 function scambio(){
@@ -1025,8 +1075,9 @@ function scambio(){
   }else{
     const d=somma(t.l[0])-somma(t.l[1]);
     h=`<div class="testa"><button class="back" data-b aria-label="Indietro">${ico.indietro}</button><h2>${esc(t.name)}</h2></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+
-      t.l.map((l,i)=>`<div class="blocco" style="margin:0;padding:12px"><b>${i?'Altra persona':'Io'}</b><p><button data-m="scan" data-i="${i}" aria-label="Scansiona">${ico.cam}</button> <button data-m="voce" data-i="${i}" aria-label="Voce">${ico.mic}</button> <button data-m="scrivi" data-i="${i}" aria-label="Scrivi">${ico.cerca}</button></p>${l.map((c,k)=>`<p>${esc(c.n)}<br><span class="mute">${money(c.p)}</span> <button data-r="${i},${k}">✕</button></p>`).join('')}<b>${fv(somma(l))}</b></div>`).join('')+
+      t.l.map((l,i)=>`<div class="blocco" style="margin:0;padding:12px"><b>${i?'Altra persona':'Io'}</b>${t.done?'':`<p><button data-m="scan" data-i="${i}" aria-label="Scansiona">${ico.cam}</button> <button data-m="voce" data-i="${i}" aria-label="Voce">${ico.mic}</button> <button data-m="scrivi" data-i="${i}" aria-label="Scrivi">${ico.cerca}</button></p>`}${l.map((c,k)=>`<p>${esc(c.n)}<br><span class="mute">${money(c.p)}</span>${t.done?'':` <button data-r="${i},${k}">✕</button>`}</p>`).join('')}<b>${fv(somma(l))}</b></div>`).join('')+
       `</div><h2>Differenza: ${v12(Math.abs(d))}</h2><p>${Math.abs(d)<.01?'Scambio pari.':d>0?'Stai dando di più tu.':"Sta dando di più l'altra persona."}</p>`+
+      (t.done&&t.mov?`<p class="mute">${L('La collezione è già stata aggiornata con questo scambio. Se lo riapri, torna tutto com\'era.','Your collection has already been updated with this trade. If you reopen it, everything goes back as it was.')}</p>`:t.done?'':`<p class="mute">${L('Quando concludi, le carte che dai escono dalla collezione e quelle che ricevi entrano in','When you complete it, the cards you give leave your collection and the cards you receive go into')} ${esc(DEST_SCAMBIO)}.</p>`)+
       `<button class="oro" data-fine>${t.done?L('Riapri lo scambio','Reopen the trade'):L('Concludi lo scambio','Complete the trade')}</button><p><button data-z class="no">Elimina</button></p>`;
   }
   $('trp').innerHTML=h;
@@ -1039,8 +1090,8 @@ $('trp').onclick=e=>{
   if(d.smart!==undefined){mtab='smart';return menu('%')}
   if(d.off!==undefined)return apri(`<h2>${L('Offerte','Offers')}</h2><p>${L('Le offerte ricevute e inviate tra amici arrivano con gli account. Gli scambi in corso sono quelli di Quick Trade non ancora conclusi.','Offers received from and sent to friends arrive with accounts. Trades in progress are the Quick Trades you have not completed yet.')}</p>`);
   if(d.sold!==undefined)return vendute();
-  if(d.fine!==undefined){t.done=t.done?0:Date.now();ti=null}
-  if(d.m)return({scan,voce,scrivi})[d.m]((c,f)=>{t.l[d.i].push({n:c.name+(f?' (foil)':''),p:price(c,f)});save();scambio()});
+  if(d.fine!==undefined){if(!(t.done?riapriScambio(t):chiudiScambio(t)))return;ti=null}
+  if(d.m)return({scan,voce,scrivi})[d.m]((c,f)=>{t.l[d.i].push({n:c.name+(f?' (foil)':''),p:price(c,f),id:c.id,f:!!f});save();scambio()});
   if(d.n!==undefined){const n=prompt('Nome dello scambio (es. con chi)')?.trim();if(!n)return;ti=db.trades.push({name:n,l:[[],[]]})-1}
   if(d.o)ti=+d.o;
   if(d.o||d.n!==undefined||d.b!==undefined||d.fine!==undefined)scrollTo(0,0);
