@@ -315,6 +315,16 @@ dialog h2{font:600 20px 'Cinzel',Georgia,serif;color:#FFE2A0;letter-spacing:.04e
 .tile.big b{font-weight:600}
 .pz{white-space:nowrap}.fo{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* versione 20: comandante in evidenza, + nel campo di ricerca */
+.svb:has(#cplus:not([hidden]))>input{padding-right:142px!important}
+#cplus{background:linear-gradient(180deg,#F1CD80,#C9963F)!important}#cplus .i{stroke:#141005}
+#csug:empty{display:none}#csug{margin:-4px 0 10px}#csug small{display:block;margin:6px 2px;color:#A6A6AE}
+#csug .row{display:flex;justify-content:space-between;align-items:center;width:100%}#csug .row i{flex:none}
+#cmdslot{margin:10px 0}#cmdslot h3{font:600 15px 'Cinzel',Georgia,serif;color:#E5B85C;letter-spacing:.05em;margin:0 0 8px}
+.cmdbox{display:flex;gap:12px;align-items:center;background:#17171B;border-radius:16px;padding:12px;width:100%;text-align:left;border:1px solid #E5B85C55;color:#F5F2EA}
+.cmdbox img{width:96px;border-radius:5px;flex:none}.cmdbox b{font:600 17px 'Cinzel',Georgia,serif;color:#FFE2A0;display:block}
+.cmdbox.vuoto{border:2px dashed #E5B85C88;justify-content:center;min-height:84px;font-weight:600;color:#E5B85C}.cmdbox.vuoto .i{width:28px;height:28px}
+.cmdsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.cmdsel button{display:flex;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -329,7 +339,8 @@ dialog h2{font:600 20px 'Cinzel',Georgia,serif;color:#FFE2A0;letter-spacing:.04e
 <input type="file" id="file" accept=".txt,.csv">
 <button id="imp">Importa</button></dialog>
 <div id="bkx" hidden><button id="exp">Salva backup</button><button id="annulla">Annulla</button><input type="file" id="rip" accept=".json"></div>
-<input id="cerca" class="sv" placeholder="Cerca una carta">
+<div id="cmdslot" hidden></div>
+<input id="cerca" class="sv" placeholder="Cerca una carta"><div id="csug"></div>
 <p id="cartelle" hidden></p>
 <nav id="nav"></nav><div id="mazzo" hidden></div>
 <div id="azioni"><b>Aggiungi carte</b><div id="barra"><input id="bq" placeholder="Nome o codice, es. ACR 49" autocomplete="off"><button id="voce" aria-label="Voce"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="scan" aria-label="Foto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div id="bsug"></div><button id="set">Set completo</button><button id="impq">Importa lista</button><button id="scrivi" hidden>Scrivi nome</button></div>
@@ -345,7 +356,7 @@ dialog h2{font:600 20px 'Cinzel',Georgia,serif;color:#FFE2A0;letter-spacing:.04e
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e5b85c">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e5b85c">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 19 · nuova grafica</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 20</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -487,7 +498,8 @@ function draw(){
   const attivi=Object.values(F).some(v=>v&&v.length),groups={},blocchi={},gr=$('gruppo').value;
   all.filter(passa).forEach(x=>(groups[chiave(x)]??=[]).push(x));
   legalita();
-  ordinati(Object.values(groups).filter(g=>norm(g[0].c.name).includes(norm(q)))).forEach(g=>(blocchi[gr?chiavi[gr](g[0].c):'']??=[]).push(g));
+  const cmdIds=new Set(cur.startsWith('Mazzi/')?db.deck?.[cur]?.cmd||[]:[]),primo=g=>cmdIds.has(g[0].r.id)?0:1;
+  ordinati(Object.values(groups).filter(g=>norm(g[0].c.name).includes(norm(q)))).sort((a,b)=>primo(a)-primo(b)).forEach(g=>(blocchi[gr?chiavi[gr](g[0].c):'']??=[]).push(g));
   const wl=cur.startsWith('Wish List'),elenco=wl&&db.view?.wl!=='grid';
   const ord_=Object.entries(blocchi);if(gr)ord_.sort(([a],[b])=>gr==='rar'?RARO.indexOf(a.toLowerCase())-RARO.indexOf(b.toLowerCase()):gr==='cmc'?parseInt(a)-parseInt(b):a.localeCompare(b));
   $('grid').innerHTML=!cur&&q.trim()&&!attivi&&!sel?ricercaHome(q):!cur&&!q&&!attivi&&!sel?'':ord_.map(([t,l])=>(t?`<h2 style="grid-column:1/-1">${esc(gr==='cmc'?L('Valore di mana','Mana value')+' '+t:t)}</h2>`:'')+l.map(elenco?rigaW:wl?tesseraW:tessera).join('')).join('')||'Nessuna carta da mostrare.';
@@ -635,6 +647,7 @@ function menu(sel='',indietro){
   if(cur==='#')scambio();else $('trp').innerHTML='';
   if(cur==='%')mercato();else $('mkp').innerHTML='';
   barra();
+  if($('cplus'))$('cplus').hidden=!qui()||spec;$('csug').innerHTML='';
   draw();
 }
 $('nav').onclick=e=>{
@@ -723,7 +736,7 @@ async function edizioni(x,oid){
 
 $('imp').onclick=importa;
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){$('lista').value=await f.text();$('nome').value||=f.name.replace(/\.(txt|csv)$/,'')}};
-$('cerca').oninput=draw;
+$('cerca').oninput=()=>{draw();sugCerca()};
 const copie=o=>rows().filter(x=>chiave(x)===o).reduce((t,x)=>t+x.r.q,0);
 let lungo=false;
 function premuto(el,trova,azione){
@@ -808,11 +821,9 @@ function scrivi(done){
       const box=$('sug');if(!box)return;
       if(code){box.innerHTML='<button class="row">Cerca il codice '+esc(q.toUpperCase())+'</button>';box.firstChild.onclick=()=>cerca(()=>api(`https://api.scryfall.com/cards/${code[1].toLowerCase()}/${+code[2]}`));return}
       if(q.length<3)return box.innerHTML='';
-      const r=await api('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).catch(()=>null);
-      if(!r||$('nm')?.value.trim()!==q)return;
-      let nomi=r.data;
-      if(!nomi.length)nomi=(await candidati(q)).map(c=>c.name);
-      box.innerHTML=ordina(q,nomi.map(name=>({name}))).slice(0,8).map(({name})=>`<button class="row ${norm(name)===norm(q)?'g':'o'}">${esc(name)}</button>`).join('')||'Nessun suggerimento.';
+      const nomi=await nomiScryfall(q);
+      if(!nomi||$('nm')?.value.trim()!==q)return;
+      box.innerHTML=nomi.slice(0,8).map(name=>`<button class="row ${norm(name)===norm(q)?'g':'o'}">${esc(name)}</button>`).join('')||'Nessun suggerimento.';
       box.querySelectorAll('button').forEach(b=>b.onclick=()=>cerca(()=>named(b.textContent)));
     },code?0:250);
   };
@@ -826,6 +837,24 @@ function simile(a,b){
   return 1-p[b.length]/Math.max(a.length,b.length,1);
 }
 const ordina=(q,l)=>l.sort((a,b)=>simile(q,b.name)-simile(q,a.name));
+// suggerimenti per nome: prima le carte il cui nome comincia con la parola scritta (es. "vivi" -> Vivi Ornitier prima di Vivid Crag)
+function punti(q,n){
+  const a=norm(q),b=norm(n.split(' // ')[0]);
+  return (b===a?5:b.startsWith(a+' ')?4:b.startsWith(a)?3:b.split(' ').some(w=>w.startsWith(a))?2:b.includes(a)?1:0)+simile(q,n)*.5;
+}
+const ordinaNomi=(q,nomi)=>[...new Set(nomi)].sort((a,b)=>punti(q,b)-punti(q,a));
+async function nomiScryfall(q){
+  const r=await api('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).catch(()=>null);
+  if(!r)return null;
+  let nomi=r.data;
+  // l'elenco di Scryfall si ferma a 20 nomi: se manca una carta che comincia proprio con questa parola, la cerco a parte
+  if(nomi.length>=20&&/^[a-z' -]+$/i.test(q)&&!nomi.some(n=>punti(q,n)>=4)){
+    const x=await cercaQ(`name:/^${q.trim().toLowerCase()}[ ,]/`);
+    nomi=x.map(c=>c.name).concat(nomi);
+  }
+  if(!nomi.length)nomi=(await candidati(q)).map(c=>c.name);
+  return ordinaNomi(q,nomi);
+}
 const cercaQ=q=>api('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)).then(r=>r.data).catch(()=>[]);
 async function candidati(t){
   const code=t.replace(/\b([a-z]) (?=[a-z]\b)/gi,'$1').match(/^([a-z0-9]{3,5}) (\d+)$/i);
@@ -1787,6 +1816,33 @@ function potenzia(inp){
 }
 new MutationObserver(()=>document.querySelectorAll('input.sv:not([data-sv]),input.svm:not([data-sv])').forEach(potenzia)).observe(document.body,{childList:true,subtree:true});
 document.querySelectorAll('input.sv,input.svm').forEach(potenzia);
+// versione 20: il campo "Cerca in questa cartella" serve anche ad aggiungere. Pulsante + accanto al microfono e suggerimenti di Scryfall sotto il campo.
+{
+  const b=document.createElement('button');b.type='button';b.id='cplus';b.innerHTML=ico.piu;b.hidden=true;b.setAttribute('aria-label',L('Aggiungi','Add'));
+  $('cerca').parentNode.querySelector('.svk').append(b);
+  b.onclick=()=>{
+    const q=$('cerca').value.trim();
+    if(!q)return piuMenu();
+    scrivi(inFolder);$('nm').value=q;$('nm').dispatchEvent(new Event('input'));
+  };
+}
+let tcs;
+function sugCerca(){
+  clearTimeout(tcs);
+  const box=$('csug'),q=$('cerca').value.trim();
+  if(!qui()||cur==='%'||q.length<3)return box.innerHTML='';
+  tcs=setTimeout(async()=>{
+    const nomi=await nomiScryfall(q);
+    if(!nomi||$('cerca').value.trim()!==q)return;
+    const qui_={};for(const x of rows())qui_[x.c.name]=(qui_[x.c.name]||0)+(x.r.m?0:x.r.q);
+    box.innerHTML=nomi.length?`<small>${L('Aggiungi a','Add to')} ${esc(titolo(cur.split('/').pop()))}</small>`+nomi.slice(0,4).map(n=>`<button class="row" data-n="${esc(n)}"><span><b>${esc(n)}</b>${qui_[n]?`<span class="mute" style="display:block">${L('già qui','already here')} ×${qui_[n]}</span>`:''}</span><i>${ico.piu}</i></button>`).join(''):'';
+    box.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{
+      const raw=await named(b.dataset.n).catch(()=>null);
+      if(!raw)return alert(L('Carta non trovata. Controlla la connessione.','Card not found. Check your connection.'));
+      proponi(raw,inFolder,()=>{add.close();$('cerca').value='';box.innerHTML='';draw()});
+    });
+  },400);
+}
 function copertine(p){
   if(db.cover?.[p])return[db.cover[p]];
   const ids=new Set((db.places[p]||[]).map(r=>r.id));
@@ -1820,15 +1876,67 @@ function coppia(a,b){
   return p(a)&&p(b)||/Friends forever/i.test(t(a))&&/Friends forever/i.test(t(b))||!!v(a)&&v(a)===v(b)||uno(a,b)||uno(b,a);
 }
 let provato='';
+// versione 20: spazio del comandante in cima al mazzo; si può scegliere qualsiasi carta, anche se non è ancora nel mazzo
+function slotComandante(fmt,cmd,imposta){
+  const s=$('cmdslot');
+  s.hidden=fmt!=='commander';
+  if(s.hidden)return s.innerHTML='';
+  s.innerHTML=`<h3>${L('Comandante','Commander')}</h3>`+(cmd.length
+    ?`<button class="cmdbox" id="scmd">${cmd.map(c=>`<img src="${c.img}" alt="" style="${cmd.length>1?'width:72px':''}">`).join('')}<span><b>${cmd.map(c=>esc(c.name)).join(' + ')}</b><span class="mute">${L('Tocca per cambiare','Tap to change')}</span></span></button>`
+    :`<button class="cmdbox vuoto" id="scmd">${ico.piu}<span>${L('Scegli il comandante','Choose the commander')}</span></button>`);
+  $('scmd').onclick=()=>sceltaComandante(cmd,imposta);
+}
+function sceltaComandante(cmd,imposta){
+  const scelti=cmd.map(c=>c.id),l=()=>db.places[cur]||[];
+  const prendi=c=>{
+    const gia=l().find(r=>db.cards[r.id]?.oid===c.oid),id=gia?gia.id:c.id;
+    if(scelti.includes(id))return disegna();
+    if(scelti.length>=2||scelti.length===1&&!coppia(db.cards[scelti[0]],db.cards[id]))scelti.length=0;
+    scelti.push(id);disegna();
+  };
+  function disegna(){
+    const dm=[...new Set(l().map(r=>r.id))].map(id=>db.cards[id]).filter(c=>c&&(puo(c)||/Background/.test(c.type)));
+    apri(`<h2>${L('Comandante','Commander')}</h2><div class="cmdsel">${scelti.map(id=>`<button class="chip" data-x="${id}">${esc(db.cards[id].name)} ✕</button>`).join('')||`<span class="mute">${L('Nessun comandante scelto','No commander chosen')}</span>`}</div>`+
+      `<p><input id="cq" class="svm" autocomplete="off" placeholder="${L('Cerca qualsiasi carta, anche fuori dal mazzo','Search any card, even outside the deck')}" style="width:100%"></p><div id="csq"></div>`+
+      (dm.length?`<h3>${L('Già nel mazzo','Already in the deck')}</h3>`+dm.map(c=>`<button class="row ${scelti.includes(c.id)?'scelta':''}" data-c="${c.id}"><span>${esc(c.name)}</span></button>`).join(''):'')+
+      `<p class="mute">${L('Se la carta non è nel mazzo, la aggiungo io. Puoi sceglierne due se sono compatibili (Partner, Background…).','If the card is not in the deck, it gets added. You can pick two if they are compatible (Partner, Background…).')}</p><button class="oro" id="fatto">${L('Conferma','Confirm')}</button>`);
+    add.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{scelti.splice(scelti.indexOf(b.dataset.x),1);disegna()});
+    add.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const id=b.dataset.c;scelti.includes(id)?(scelti.splice(scelti.indexOf(id),1),disegna()):prendi(db.cards[id])});
+    let tm;
+    $('cq').oninput=()=>{
+      clearTimeout(tm);const q=$('cq').value.trim(),box=$('csq');
+      if(q.length<3)return box.innerHTML='';
+      tm=setTimeout(async()=>{
+        const nomi=await nomiScryfall(q);
+        if(!nomi||$('cq')?.value.trim()!==q)return;
+        box.innerHTML=nomi.slice(0,6).map(n=>`<button class="row ${punti(q,n)>=4?'g':'o'}" data-n="${esc(n)}"><span>${esc(n)}</span></button>`).join('')||L('Nessun suggerimento.','No suggestions.');
+        box.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{
+          b.disabled=true;
+          const raw=await named(b.dataset.n).catch(()=>null);
+          if(!raw){b.disabled=false;return alert(L('Carta non trovata. Controlla la connessione.','Card not found. Check your connection.'))}
+          const c=slim(raw);
+          if(!puo(c)&&!/Background/.test(c.type)&&!confirm(L(`${c.name} non è una creatura leggendaria. Usarla comunque come comandante?`,`${c.name} is not a legendary creature. Use it as commander anyway?`)))return disegna();
+          prendi(c);
+        });
+      },350);
+    };
+    $('fatto').onclick=()=>{
+      const lista=db.places[cur]??=[];
+      for(const id of scelti)if(!lista.some(r=>r.id===id))lista.push({id,q:1,f:false,d:Date.now()});
+      add.close();imposta({cmd:[...scelti]});
+    };
+  }
+  disegna();
+}
 function legalita(){
   errs={};
   const box=$('mazzo'),l=db.places[cur]||[],d=db.deck?.[cur];
   box.hidden=!cur.startsWith('Mazzi/')||!l.length&&!d;
-  if(box.hidden)return;
+  if(box.hidden){$('cmdslot').hidden=true;$('cmdslot').innerHTML='';return}
   const fmt=d?.fmt??(cur.startsWith('Mazzi/Commander/')?'commander':''),cmd=(d?.cmd||[]).filter(id=>l.some(r=>r.id===id)).map(id=>db.cards[id]);
   const imposta=x=>{(db.deck??={})[cur]={fmt,cmd:cmd.map(c=>c.id),...x};save();menu(cur)};
   let h=`<p><label>Formato <select id="fmt">${opz(formati,fmt)}</select></label></p>`;
-  if(fmt==='commander')h+=`<p>Comandante: ${cmd.map(c=>esc(c.name)).join(' + ')||'da scegliere'} <button id="scmd">Scegli</button></p>`;
+  slotComandante(fmt,cmd,imposta);
   if(fmt){
     if(l.some(r=>!db.cards[r.id].ban||Date.now()-db.cards[r.id].agg>6048e5)&&provato!==cur){provato=cur;completa().then(draw)}
     if(l.some(r=>!db.cards[r.id].ban))h+='<p>Scarico i dati di legalità… Se non compaiono, controlla la connessione.</p>';
@@ -1855,20 +1963,10 @@ function legalita(){
       h+='<p class="mute">Liste di legalità fornite da Scryfall.</p>';
     }
   }
-  h+='<p><button id="dop">Sistema doppioni</button></p>';
+  if(!calcoloDoppioni().nulla)h+=`<p><button id="dop">${L('Sistema doppioni','Fix duplicates')}</button></p>`;
   box.innerHTML=h;
-  $('dop').onclick=doppioni;
+  if($('dop'))$('dop').onclick=doppioni;
   $('fmt').onchange=e=>imposta({fmt:e.target.value});
-  if($('scmd'))$('scmd').onclick=async()=>{
-    await completa();
-    const scelti=new Set(cmd.map(c=>c.id));
-    const lista=()=>{
-      apri('<h2>Comandante</h2><p class="mute">Scegline uno, o due se compatibili.</p>'+[...new Set(l.map(r=>r.id))].map(id=>db.cards[id]).filter(c=>puo(c)||/Background/.test(c.type)).map(c=>`<button class="row ${scelti.has(c.id)?'scelta':''}" data-c="${c.id}"><span>${esc(c.name)}</span></button>`).join('')+'<button id="fatto">Conferma</button>');
-      add.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const id=b.dataset.c;scelti.has(id)?scelti.delete(id):scelti.size<2&&scelti.add(id);lista()});
-      $('fatto').onclick=()=>{add.close();imposta({cmd:[...scelti]})};
-    };
-    lista();
-  };
 }
 premuto($('grid'),e=>e.target.closest('[data-o]')?.dataset.o,o=>{lungo=true;if(!sel?.has(o))seleziona(o)});
 window.onpopstate=e=>{if(sel)return esci(true);if(e.state?.p!==undefined)menu(e.state.p,true)};
@@ -1905,10 +2003,9 @@ $('bq').oninput=()=>{
   tb=setTimeout(async()=>{
     const apriC=get=>get().then(c=>proponi(c,inFolder,()=>{add.close();$('bq').value='';bs.innerHTML=''}),()=>bs.textContent='Carta non trovata.');
     if(code){bs.innerHTML='<button class="row">Cerca il codice '+esc(q.toUpperCase())+'</button>';bs.firstChild.onclick=()=>apriC(()=>api(`https://api.scryfall.com/cards/${code[1].toLowerCase()}/${+code[2]}`));return}
-    const r=await api('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).catch(()=>null);
-    if(!r||$('bq').value.trim()!==q)return;
-    let nomi=r.data;if(!nomi.length)nomi=(await candidati(q)).map(c=>c.name);
-    bs.innerHTML=ordina(q,nomi.map(name=>({name}))).slice(0,6).map(({name})=>`<button class="row ${norm(name)===norm(q)?'g':'o'}">${esc(name)}</button>`).join('')||'Nessun suggerimento.';
+    const nomi=await nomiScryfall(q);
+    if(!nomi||$('bq').value.trim()!==q)return;
+    bs.innerHTML=nomi.slice(0,6).map(name=>`<button class="row ${norm(name)===norm(q)?'g':'o'}">${esc(name)}</button>`).join('')||'Nessun suggerimento.';
     bs.querySelectorAll('button').forEach(b=>b.onclick=()=>apriC(()=>named(b.textContent)));
   },250);
 };
@@ -1929,13 +2026,18 @@ function muovi(a,b){
   for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{}])for(const k of Object.keys(o)){const n=nuovo(k);if(n===k)continue;o[n]=Array.isArray(o[k])?(o[n]||[]).concat(o[k]):o[k];delete o[k]}
   (db.sold||[]).forEach(x=>x.from=nuovo(x.from));
 }
-function doppioni(){
+// calcola cosa farebbe "Sistema doppioni"; serve anche per mostrare il pulsante solo quando c'è qualcosa da sistemare
+function calcoloDoppioni(){
   const l=db.places[cur]||[],fmt=db.deck?.[cur]?.fmt??(cur.startsWith('Mazzi/Commander/')?'commander':''),somma=a=>a.reduce((t,r)=>t+r.q,0);
   const nuovi=unisci(l),tot=somma(l);let motivo='';
-  if(fmt){nuovi.forEach(r=>{const mx=massimo(db.cards[r.id],fmt);if(r.q>mx)r.q=mx});motivo='copie al massimo consentito in '+formati[fmt]}
+  if(fmt){nuovi.forEach(r=>{const c=db.cards[r.id];if(!c)return;const mx=massimo(c,fmt);if(r.q>mx)r.q=mx});motivo='copie al massimo consentito in '+formati[fmt]}
   else if(nuovi.length&&nuovi.every(r=>r.q%2===0)){nuovi.forEach(r=>r.q/=2);motivo='tutte le carte erano in numero pari'}
   const dopo=somma(nuovi);
-  if(dopo===tot&&nuovi.length===l.length)return apri('<h2>Sistema doppioni</h2><p>Non ci sono doppioni da sistemare.</p>');
+  return{l,nuovi,tot,dopo,motivo,nulla:dopo===tot&&nuovi.length===l.length};
+}
+function doppioni(){
+  const {nuovi,tot,dopo,motivo,nulla}=calcoloDoppioni();
+  if(nulla)return apri('<h2>Sistema doppioni</h2><p>Non ci sono doppioni da sistemare.</p>');
   apri(`<h2>Sistema doppioni</h2><p>Il mazzo ha <b>${tot}</b> carte e ${dopo===tot?'resterebbe di '+dopo+', con le righe identiche unite':'diventerebbe di <b>'+dopo+'</b> ('+motivo+')'}.</p><p class="mute">Puoi tornare indietro da Backup › Annulla ultima rimozione.</p><button class="row" id="dsi">Sì, sistema</button><button class="row" id="dno">No</button>`);
   $('dsi').onclick=()=>{if(!confirm(`Portare il mazzo da ${tot} a ${dopo} carte?`))return;copia();db.places[cur]=nuovi;save();add.close();menu(cur)};
   $('dno').onclick=()=>add.close();
