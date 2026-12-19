@@ -153,6 +153,8 @@ body.spec .svb:has(#cerca),body.spec #grid,body.spec #tot{display:none}
 .mana{display:flex;gap:3px;min-height:17px}.mana img{width:17px;height:17px}
 .dati{font-size:14px;color:#ddd9cf}
 .deck small{font-size:11px;color:#a6a6ae}
+.deck .mk{position:absolute;top:8px;left:8px;z-index:1;background:#0b0b0dd9;border:1px solid #e5b85c;color:#ffe2a0;font:600 11px 'Inter',sans-serif;padding:3px 9px;border-radius:999px}
+.mkt select,.mkt input{margin:4px 0}
 .deck.scelta,.binder.scelta{outline:3px solid #e5b85c}
 .binder{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:8px 16px 16px 8px;overflow:hidden;text-align:left;background:linear-gradient(90deg,#00000090 0 9%,#ffffff1c 9.5%,transparent 12%),radial-gradient(circle at 70% 15%,#ffffff26,transparent 60%),var(--b);box-shadow:inset 0 0 0 1px #ffffff14,0 4px 14px #000a}
 .anelli{position:absolute;left:3%;top:16%;bottom:16%;width:5px;background:repeating-linear-gradient(#e5b85c 0 9px,transparent 9px 34px)}
@@ -358,7 +360,7 @@ dialog h2{font:600 20px 'Cinzel',Georgia,serif;color:#FFE2A0;letter-spacing:.04e
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e5b85c">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e5b85c">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 21</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 22</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -454,7 +456,9 @@ function rows(){
   return Object.entries(db.places).filter(([p])=>v?p===v||p.startsWith(v+'/'):p!=='Wish List'&&!p.startsWith('Wish List/')).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]})));
 }
 const DISP={private:['Privata','Private'],trade:['Solo scambio','Trade only'],sell:['Solo vendita','Sell only'],both:['Scambio o vendita','Trade or sell'],reserved:['Riservata','Reserved']};
-const avDi=(p,r)=>r.av||(p==='Trade binder'||p.startsWith('Trade binder/')?'trade':p.startsWith('Vendite/In vendita')?'sell':'private');
+// mazzo intero sul mercato (versione 22): db.mkt[percorso]={av,pz,sing}; vale per le copie senza disponibilità propria o private
+const MKT={trade:['In scambio','For trade'],sell:['In vendita','For sale'],both:['Scambio o vendita','Trade or sale']};
+const avDi=(p,r)=>{const m=db.mkt?.[p]?.av;return m&&(!r.av||r.av==='private')?m:r.av||(p==='Trade binder'||p.startsWith('Trade binder/')?'trade':p.startsWith('Vendite/In vendita')?'sell':'private')};
 let F={},sel=null,wlSet=null;
 const delta=c=>c.p0?(c.eur-c.p0)/c.p0*100:0;
 function passa({p,r,c}){
@@ -614,7 +618,7 @@ function deckTile(p){
   const u=db.cover?.[p]||cmd[0]?.img||'',foto=u.startsWith('data:');
   const da=db.cover?.[p]?Object.values(db.cards).find(c=>c.img===u):cmd[0],autore=!foto&&da?.art;
   const col=new Set((cmd.length?cmd:l.map(r=>db.cards[r.id])).flatMap(c=>c.ci||c.col||[])),mana=[...'WUBRG'].filter(x=>col.has(x));
-  return `<button class="deck" data-p="${esc(p)}">${u?`<img class="art ${foto?'foto':''}" src="${artCrop(u)}" alt="" loading="lazy">`:'<span class="vuoto"></span>'}<span class="info"><b>${esc(p.split('/').pop())}</b><span class="mana">${n?(mana.length?mana:['C']).map(x=>`<img src="https://svgs.scryfall.io/card-symbols/${x}.svg" alt="${x}">`).join(''):''}</span><span class="dati">${eur(v)} · ${n} ${L('carte','cards')}</span>${autore?`<small>${L('Illustrazione','Art')}: ${esc(autore)}</small>`:''}</span></button>`;
+  return `<button class="deck" data-p="${esc(p)}">${u?`<img class="art ${foto?'foto':''}" src="${artCrop(u)}" alt="" loading="lazy">`:'<span class="vuoto"></span>'}${db.mkt?.[p]?.av?`<span class="mk">${L(...MKT[db.mkt[p].av])}</span>`:''}<span class="info"><b>${esc(p.split('/').pop())}</b><span class="mana">${n?(mana.length?mana:['C']).map(x=>`<img src="https://svgs.scryfall.io/card-symbols/${x}.svg" alt="${x}">`).join(''):''}</span><span class="dati">${eur(v)} · ${n} ${L('carte','cards')}</span>${autore?`<small>${L('Illustrazione','Art')}: ${esc(autore)}</small>`:''}</span></button>`;
 }
 function binderTile(p){
   const {n,v}=stat(p),u=db.cover?.[p],c=(BCOL[db.bcol?.[p]]||BCOL[p==='Trade binder'?'cuoio':'nero'])[0];
@@ -1123,10 +1127,10 @@ async function setCompleto(){
 
 function vendute(){
   const l=db.sold||[];
-  apri('<h2>Carte vendute</h2>'+(l.map((x,i)=>{const c=db.cards[x.id];return `<p><b>${esc(c.name)}</b>${x.f?' (foil)':''}<br><span class="mute">${esc(c.setName)}, ${x.date}, ${money(x.p)}</span> <button data-u="${i}">Annulla</button></p>`}).reverse().join('')||'<p>Ancora nessuna vendita.</p>'));
+  apri('<h2>Carte vendute</h2>'+(l.map((x,i)=>{const c=db.cards[x.id];return `<p><b>${esc(c.name)}</b>${x.f?' (foil)':''}<br><span class="mute">${x.q>1?x.q+'× · ':''}${esc(c.setName)}, ${x.date}, ${money(x.p)}${x.mazzo?' · '+L('mazzo','deck')+' '+esc(x.mazzo):''}</span> <button data-u="${i}">Annulla</button></p>`}).reverse().join('')||'<p>Ancora nessuna vendita.</p>'));
   add.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{
     const [x]=db.sold.splice(b.dataset.u,1),dest=db.places[x.from]??=[],same=dest.find(r=>r.id===x.id&&r.f===x.f);
-    same?same.q++:dest.push({id:x.id,q:1,f:x.f});
+    same?same.q+=x.q||1:dest.push({id:x.id,q:x.q||1,f:x.f});
     save();menu(cur);vendute();
   });
 }
@@ -1157,7 +1161,7 @@ function chiudiScambio(t,dest){
     const oid=db.cards[c.id]?.oid,cand=[];
     for(const [p,l] of Object.entries(db.places))if(!isWL(p))for(const r of l)if(!r.m&&r.q>0){
       const k=r.id===c.id&&!!r.f===!!c.f?0:r.id===c.id?1:oid&&db.cards[r.id]?.oid===oid?2:-1;
-      if(k>=0)cand.push({p,r,k:k*10+ordineDare(p)});
+      if(k>=0)cand.push({p,r,k:c.da===p&&k===0?-1:k*10+ordineDare(p)});
     }
     cand.sort((a,b)=>a.k-b.k);
     const x=cand[0];
@@ -1201,6 +1205,7 @@ function scambio(){
     h=`<button class="tile big" data-tb style="background-image:linear-gradient(90deg,#000000c0 30%,transparent 80%),var(--binder)"><span><b>Trade Binder</b><br><small>${L('Le mie disponibilità','My available cards')}: ${tb.n} ${L('carte','cards')} · ${eur(tb.v)}</small></span>›</button>`+
       smartCard()+
       `<section class="blocco"><div class="bt"><i>${ico.qr}</i><div><b>Quick Trade</b><span class="mute">${L('Scambio dal vivo: segna cosa dai e cosa ricevi, la differenza si calcola da sola.','Live trade: add what you give and what you get, the difference is worked out for you.')}</span></div></div><button class="oro" data-n>${L('Inizia uno scambio','Start a trade')}</button><p class="mute">${L('Lo scambio tramite QR Code arriva con gli account.','Trading by QR code arrives with accounts.')}</p>${aperti.map(voce).join('')}</section>`+
+      mercatoMazzi()+
       `<section class="blocco"><div class="bt"><i>${ico.posta}</i><div><b>${L('Offerte','Offers')}</b><span class="mute">${L('Ricevute, inviate e in corso','Received, sent and in progress')}</span></div></div><div class="tre"><button data-off><b>0</b>${L('Ricevute','Received')}</button><button data-off><b>0</b>${L('Inviate','Sent')}</button><button data-off><b>${aperti.length}</b>${L('In corso','In progress')}</button></div></section>`+
       `<section class="blocco"><div class="bt"><i>${ico.storico}</i><div><b>${L('Storico scambi','Trade History')}</b><span class="mute">${fatti.length} ${L('scambi conclusi','completed trades')}</span></div></div>${fatti.map(voce).join('')||`<p class="mute">${L('Nessuno scambio concluso. Quando chiudi uno scambio, lo trovi qui.','No completed trades yet. When you complete a trade, you will find it here.')}</p>`}<button class="row" data-sold><i>${monete}</i><span><b>${L('Carte vendute','Sold cards')}</b><span class="mute">Trading Post</span></span>›</button></section>`;
   }else{
@@ -1218,6 +1223,7 @@ $('trp').onclick=e=>{
   if(!b)return;
   const d=b.dataset,t=db.trades[ti];
   if(d.tb!==undefined)return menu('Trade binder');
+  if(d.p)return menu(d.p);
   if(d.smart!==undefined){mtab='smart';return menu('%')}
   if(d.off!==undefined)return apri(`<h2>${L('Offerte','Offers')}</h2><p>${L('Le offerte ricevute e inviate tra amici arrivano con gli account. Gli scambi in corso sono quelli di Quick Trade non ancora conclusi.','Offers received from and sent to friends arrive with accounts. Trades in progress are the Quick Trades you have not completed yet.')}</p>`);
   if(d.sold!==undefined)return vendute();
@@ -1398,7 +1404,7 @@ function barraCartelle(){
     if(!confirm(`Eliminare ${l.length} cartelle e le ${n} carte che contengono?`))return;
     if(!confirm(`Sei davvero sicuro? Stai per eliminare: ${l.join(', ')}. Le carte verranno rimosse da qui.`))return;
     copia();
-    for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{}])for(const k of Object.keys(o))if(dentro(k))delete o[k];
+    for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{},db.mkt||{}])for(const k of Object.keys(o))if(dentro(k))delete o[k];
     db.folders=(db.folders||[]).filter(k=>!dentro(k));
     const resta=dentro(cur)?'':cur;
     cart=null;save();menu(resta);barraCartelle();$('msg').textContent='Cartelle eliminate. Puoi tornare indietro con "Annulla ultima rimozione".';
@@ -1414,7 +1420,7 @@ function spostaCartelle(to){
     if(a===b)continue;
     const nuovo=k=>k===a||k.startsWith(a+'/')?b+k.slice(a.length):k;
     db.folders=[...new Set(db.folders.map(nuovo))];
-    for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{}])for(const k of Object.keys(o)){
+    for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{},db.mkt||{}])for(const k of Object.keys(o)){
       const n=nuovo(k);if(n===k)continue;
       o[n]=Array.isArray(o[k])?(o[n]||[]).concat(o[k]):o[k];delete o[k];
     }
@@ -1664,9 +1670,11 @@ function mioProfilo(){
     const c=db.cards[r.id];if(!c)continue;
     if(p==='Wish List'||p.startsWith('Wish List/')){wish.push({oid:c.oid,id:c.id,any:r.any!==false,name:c.name,pri:!!r.pri});continue}
     const av=avDi(p,r);if(r.m||av==='private'||av==='reserved')continue;
+    const mk=db.mkt?.[p];if(mk?.av&&!mk.sing&&(!r.av||r.av==='private'))continue; // il mazzo va solo intero
     binder.push({oid:c.oid,id:c.id,name:c.name,set:c.set,q:r.q,f:!!r.f,l:r.l||'en',cond:r.cond||'NM',av,eur:price(c,r.f)});
   }
-  return{nick:db.nick||'',geo:geo(),binder,wish};
+  const mazziInteri=Object.entries(db.mkt||{}).filter(([p,m])=>m.av&&stat(p).n).map(([p,m])=>{const {l,n,v}=stat(p);return{nome:p.split('/').pop(),av:m.av,pz:m.pz||v,valore:v,n,sing:!!m.sing,carte:l.map(r=>({oid:db.cards[r.id].oid,id:r.id,q:r.q,f:!!r.f}))}});
+  return{nick:db.nick||'',geo:geo(),binder,wish,mazzi:mazziInteri};
 }
 // Smart Match: solo se TUTTE E DUE le persone hanno qualcosa che l'altra cerca
 const vuole=(w,x)=>w.oid===x.oid&&(w.any||w.id===x.id);
@@ -1930,6 +1938,53 @@ function sceltaComandante(cmd,imposta){
   }
   disegna();
 }
+function mercatoMazzi(){
+  const l=Object.entries(db.mkt||{}).filter(([p,m])=>m.av&&stat(p).n);
+  if(!l.length)return '';
+  return `<section class="blocco"><div class="bt"><i>${ico.scatola}</i><div><b>${L('Mazzi sul mercato','Decks on the market')}</b><span class="mute">${L('Mazzi interi in scambio o in vendita','Whole decks for trade or sale')}</span></div></div>${l.map(([p,m])=>{const {n,v}=stat(p);return `<button class="row" data-p="${esc(p)}"><i>${AVI[m.av]}</i><span><b>${esc(p.split('/').pop())}</b><span class="mute">${L(...MKT[m.av])} · ${n} ${L('carte','cards')} · ${m.pz?L('chiedo','asking')+' '+fv(m.pz):fv(v)}</span></span>›</button>`}).join('')}</section>`;
+}
+// box "Mazzo intero sul mercato" nella pagina del mazzo
+function boxMercato(){
+  const m=db.mkt?.[cur]||{},{n,v}=stat(cur),main=vv().main;
+  return `<div class="blocco mkt"><b>${L('Mazzo intero sul mercato','Whole deck on the market')}</b><p class="mute" style="margin:4px 0">${L('Metti in scambio o in vendita tutto il mazzo, così com\'è.','Put the whole deck up for trade or sale, as it is.')}</p><select id="mkav"><option value="">${L('Non sul mercato','Not on the market')}</option>${Object.entries(MKT).map(([k,x])=>`<option value="${k}" ${m.av===k?'selected':''}>${L(...x)}</option>`).join('')}</select>`+
+    (m.av?`<p style="margin:6px 0"><label>${L('Prezzo richiesto','Asking price')} (${VALUTE[main]?.s||main}) <input id="mkpz" inputmode="decimal" size="8" value="${m.pz?(m.pz*tasso(main)).toFixed(2):''}" placeholder="${(v*tasso(main)).toFixed(2)}"></label></p><p class="mute" style="margin:4px 0">${L('Valore delle carte','Value of the cards')}: ${v12(v)} · ${n} ${L('carte','cards')}. ${L('Se lasci vuoto il prezzo, vale il valore delle carte.','If you leave the price empty, the value of the cards is used.')}</p><label><input type="checkbox" id="mksing" ${m.sing?'checked':''}> ${L('Cedo anche carte singole','I also let single cards go')}</label><p style="margin:8px 0 0">${m.av!=='trade'?`<button id="mkvend">${L('Ho venduto il mazzo','I sold the deck')}</button> `:''}${m.av!=='sell'?`<button id="mkscam">${L('Scambia il mazzo','Trade the deck')}</button>`:''}</p>`:'')+`</div>`;
+}
+function attivaMercato(){
+  if(!$('mkav'))return;
+  const p=cur,m=()=>(db.mkt??={})[p]??={};
+  $('mkav').onchange=e=>{if(e.target.value)m().av=e.target.value;else delete db.mkt[p];save();menu(p)};
+  if($('mkpz'))$('mkpz').onchange=e=>{const x=parseFloat(e.target.value.replace(',','.'));if(x>0)m().pz=x/tasso(vv().main);else delete m().pz;save();menu(p)};
+  if($('mksing'))$('mksing').onchange=e=>{m().sing=e.target.checked;save()};
+  if($('mkvend'))$('mkvend').onclick=()=>vendiMazzo(p);
+  if($('mkscam'))$('mkscam').onclick=()=>scambiaMazzo(p);
+}
+// vendita del mazzo intero: ogni carta va in Vendute con la sua parte del prezzo, poi il mazzo sparisce
+function vendiMazzo(p){
+  const nome=p.split('/').pop(),righe=(db.places[p]||[]).filter(r=>!r.m&&db.cards[r.id]),{n,v}=stat(p),main=vv().main,pz=db.mkt?.[p]?.pz||v;
+  if(!righe.length)return alert(L('Il mazzo è vuoto.','The deck is empty.'));
+  const a=prompt(L(`A quanto hai venduto il mazzo "${nome}"? (${main})`,`How much did you sell the deck "${nome}" for? (${main})`),(pz*tasso(main)).toFixed(2));
+  if(a===null)return;
+  const tot=parseFloat(a.replace(',','.'))/tasso(main);
+  if(!(tot>=0))return alert(L('Scrivi un prezzo, per esempio 150','Enter a price, for example 150'));
+  if(!confirm(L(`Le ${n} carte del mazzo "${nome}" passano in Vendute e il mazzo viene tolto. Continuo?`,`The ${n} cards of the deck "${nome}" move to Sold and the deck is removed. Continue?`)))return;
+  if(!confirm(L(`Sei davvero sicuro? Il mazzo "${nome}" sparirà dalla collezione. Puoi tornare indietro con "Annulla ultima rimozione".`,`Are you really sure? The deck "${nome}" will disappear from your collection. You can go back with "Undo last removal".`)))return;
+  copia();
+  const data=new Date().toLocaleDateString('it-IT');
+  for(const r of righe){const pr=price(db.cards[r.id],r.f)||0;(db.sold??=[]).push({id:r.id,f:r.f,q:r.q,p:v?tot*pr/v:tot/n,date:data,from:p,mazzo:nome})}
+  for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{},db.mkt||{}])delete o[p];
+  db.folders=(db.folders||[]).filter(k=>k!==p);
+  save();menu('Collezione');alert(L(`Mazzo "${nome}" venduto. Le carte sono in Trades › Carte vendute.`,`Deck "${nome}" sold. The cards are in Trades › Sold cards.`));
+}
+// scambio del mazzo intero: apre un Quick Trade con tutte le carte del mazzo dalla mia parte
+function scambiaMazzo(p){
+  const nome=p.split('/').pop(),io=[];
+  for(const r of db.places[p]||[]){const c=db.cards[r.id];if(r.m||!c)continue;for(let i=0;i<r.q;i++)io.push({n:c.name+(r.f?' (foil)':''),p:price(c,r.f),id:c.id,f:!!r.f,da:p})}
+  if(!io.length)return alert(L('Il mazzo è vuoto.','The deck is empty.'));
+  const chi=prompt(L('Con chi scambi il mazzo?','Who are you trading the deck with?'),'')?.trim();
+  if(chi===undefined)return;
+  ti=(db.trades??=[]).push({name:L('Mazzo','Deck')+' '+nome+(chi?' · '+chi:''),l:[io,[]],mazzo:p})-1;
+  save();menu('#');scrollTo(0,0);
+}
 function legalita(){
   errs={};
   const box=$('mazzo'),l=db.places[cur]||[],d=db.deck?.[cur];
@@ -1937,7 +1992,7 @@ function legalita(){
   if(box.hidden){$('cmdslot').hidden=true;$('cmdslot').innerHTML='';return}
   const fmt=d?.fmt??(cur.startsWith('Mazzi/Commander/')?'commander':''),cmd=(d?.cmd||[]).filter(id=>l.some(r=>r.id===id)).map(id=>db.cards[id]);
   const imposta=x=>{(db.deck??={})[cur]={fmt,cmd:cmd.map(c=>c.id),...x};save();menu(cur)};
-  let h=`<p><label>Formato <select id="fmt">${opz(formati,fmt)}</select></label></p>`;
+  let h=boxMercato()+`<p><label>Formato <select id="fmt">${opz(formati,fmt)}</select></label></p>`;
   slotComandante(fmt,cmd,imposta);
   if(fmt){
     if(l.some(r=>!db.cards[r.id].ban||Date.now()-db.cards[r.id].agg>6048e5)&&provato!==cur){provato=cur;completa().then(draw)}
@@ -1968,6 +2023,7 @@ function legalita(){
   if(!calcoloDoppioni().nulla)h+=`<p><button id="dop">${L('Sistema doppioni','Fix duplicates')}</button></p>`;
   box.innerHTML=h;
   if($('dop'))$('dop').onclick=doppioni;
+  attivaMercato();
   $('fmt').onchange=e=>imposta({fmt:e.target.value});
 }
 premuto($('grid'),e=>e.target.closest('[data-o]')?.dataset.o,o=>{lungo=true;if(!sel?.has(o))seleziona(o)});
@@ -2025,7 +2081,7 @@ function muovi(a,b){
   folders();
   const nuovo=k=>k===a||k.startsWith(a+'/')?b+k.slice(a.length):k;
   db.folders=[...new Set(db.folders.map(nuovo))];
-  for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{}])for(const k of Object.keys(o)){const n=nuovo(k);if(n===k)continue;o[n]=Array.isArray(o[k])?(o[n]||[]).concat(o[k]):o[k];delete o[k]}
+  for(const o of [db.places,db.vis||{},db.setf||{},db.cover||{},db.deck||{},db.bcol||{},db.mkt||{}])for(const k of Object.keys(o)){const n=nuovo(k);if(n===k)continue;o[n]=Array.isArray(o[k])?(o[n]||[]).concat(o[k]):o[k];delete o[k]}
   (db.sold||[]).forEach(x=>x.from=nuovo(x.from));
 }
 // calcola cosa farebbe "Sistema doppioni"; serve anche per mostrare il pulsante solo quando c'è qualcosa da sistemare
