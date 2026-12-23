@@ -62,7 +62,8 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 - Sincronizzazione (`giro`, ogni 15 secondi a pagina visibile e 2,5 secondi dopo ogni `save()`): `db` compresso in `privato.dati` con numero di versione `rev`. `firma` ignora prezzi, cambi, lingua e vista. Se due dispositivi cambiano insieme decide la persona (`scegli_`), mai sovrascrivere da soli. Stato locale in `localStorage` `grimorio_on`, invito in attesa in `grimorio_invito`.
 - Amici: vedono solo carte offerte, Wish List e mazzi sul mercato (`vetrina_`), tranne le cartelle con `db.vis` = Privata (se manca: Amici). I dati degli altri passano da `carta`/`voceScambio` e da `esc`: non fidarsene mai.
 - Proposte: `proposta` (accetta, rifiuta, controproposta a turno) -> `accettata` -> ognuno conferma "Scambio fatto" -> `conclusa`. Solo allora ogni app aggiorna la propria collezione con `applicaScambio`, una volta sola (`db.onf` = scambi già applicati, `db.ondest` = cartella scelta alla conferma; la voce in `db.trades` ha `on` = id e `soldi` = euro in più pagati da me).
-- Provato con Postgres locale e utenti finti nel browser simulato. Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
+- Progetto Supabase: `cyclonic-trade` (eu-central-1, piano gratuito: va in pausa dopo 7 giorni senza uso).
+- Provato con utenti finti nel browser simulato, con Postgres locale e poi sul server vero (registrazione, amicizia, proposta, doppia conferma, eliminazione account). Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
 - Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
 
 ## Lingua

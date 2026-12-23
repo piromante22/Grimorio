@@ -2,7 +2,7 @@
 // Cyclonic Trade: account, amici, Smart Match e proposte di scambio (versione 27).
 // Si carica dopo lo script di index.html e ne usa le funzioni (db, save, apri, L, fv...).
 // Parla solo con le funzioni del server definite in supabase/schema.sql. La chiave qui sotto è quella pubblica: può stare nell'app.
-const SB={url:'',key:''};
+const SB={url:'https://aosmumkkglvnyxqticye.supabase.co',key:'sb_publishable_-PMpNN_hF-jSGGN8CU3wlQ_KXIPKaBW'};
 const BASE=location.origin+location.pathname;
 
 // ---------- installazione sul telefono ----------
