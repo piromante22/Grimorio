@@ -1041,3 +1041,5 @@ Nota conclusiva: queste richieste non autorizzano a modificare indiscriminatamen
 (Versione 31) Privacy: ogni account vede solo le proprie cose; scelta tra pubblica, solo amici (predefinita) e privata; Impostazioni sia nella Home sia nella barra sotto ("Tutti e due").
 
 > Ah sì, voglio che ci sia il simbolino del QR code nella home page, sopra, nella home page lì dove ci sono già i simbolini, ne aggiungiamo un altro lì sulla sinistra col QR code, che è così semplice, perché trovo che non sia facile da trovare. E poi ne metterei un altro nel market. Inoltre c'è una sezione che secondo me si potrebbe, cioè non lo so, una sezione i miei amici nel market, così vedi che, non lo so, magari vuoi cercare un amico perché sai che lo andrai a vedere e da quella sezione li riesci a trovare facilmente.
+
+> Inoltre, i bottoni del mio QR code Friends non mi piacciono dove li hai messi. Io non li voglio lì, li vorrei sotto il titolo Cyclonic Trade, incolonnati e che mantengano l'aspetto del sito con gli stessi colori che si incastrino bene.

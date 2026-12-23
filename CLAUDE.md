@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 31"). Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 32"). Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -66,9 +66,10 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 - Progetto Supabase: `cyclonic-trade` (eu-central-1, piano gratuito: va in pausa dopo 7 giorni senza uso).
 - Provato con utenti finti nel browser simulato, con Postgres locale e poi sul server vero (registrazione, amicizia, proposta, doppia conferma, eliminazione account). Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
 - Impostazioni (versione 31, `menuHome`): ingranaggio in alto a destra nella Home, sesta voce "Opzioni" nella barra sotto (scelta dell'utente: tutti e due) e pulsante nel profilo in Market.
-- Icona QR (versione 31) in alto nella Home, a sinistra delle altre (`#hqr`), e nella testata del Market. Market ha la sezione "I miei amici" (`mtab='friends'`, `ON.sezAmici`, ricerca per nome).
+- Home (versione 32, scelta dell'utente): "Il mio QR" e "Amici" incolonnati sotto il titolo Cyclonic Trade (`.hbt`, `ON.pulsantiHome`), non più nella fila in basso né tra le icone in alto. Icona QR anche nella testata del Market. Market ha la sezione "I miei amici" (`mtab='friends'`, `ON.sezAmici`, ricerca per nome).
 - "Pubblica" dipende da `supabase/03-pubblico.sql`: finché manca sul server l'app se ne accorge (`pubOk`, `controllaPub`), la mostra spenta "In arrivo" e il resto funziona; appena il file è eseguito si accende da sola.
 - Numeri dell'app (versione 28, `supabase/02-numeri.sql`): menu > account > "Numeri dell'app", solo per chi ha `privato.profili.admin` (Riccardo). Solo conteggi; `numeri()` controlla sul server. Limiti del piano gratuito in `LIMITI`.
+- Avviso al creatore (versione 32, richiesta dell'utente): `controllaNumeri` ogni ora ad app aperta, riga arancione nella Home e avviso a 300, 400 e poi ogni 100 account, o con lo spazio oltre il 70%; sparisce quando apre "Numeri dell'app" (`meta().visti`, per dispositivo).
 - Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
 
 ## Lingua
