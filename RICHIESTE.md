@@ -1029,3 +1029,9 @@ L'obiettivo è poter visualizzare un set completo e capire immediatamente quali 
 ---
 
 Nota conclusiva: queste richieste non autorizzano a modificare indiscriminatamente le funzionalità già esistenti. Prima di ogni intervento è necessario verificare cosa è già operativo, preservare ciò che funziona e intervenire soltanto sulle parti mancanti o difettose.
+
+---
+
+## 23 dicembre 2026: prova con gli amici
+
+> Sono in Italia con i miei amici più fidati e vorrei poter mettere in prova l'app. Riusciamo a fare un modello un attimo di prova dove appunto iniziamo a fare gli account, posso condividere i QR codes, loro possono fare il download e quindi di conseguenza c'è anche da sistemare tutto il discorso della wishlist, degli scambi, delle cose che si intrecciano e via dicendo.
