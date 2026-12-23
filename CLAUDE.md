@@ -7,9 +7,9 @@ Leggi questo file per intero prima di toccare qualsiasi cosa. Le richieste origi
 Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata soprattutto per lo scambio. La collezione serve ad alimentare il Trade binder (carte da scambiare o vendere) e la Wish List. L'utente non vuole competere con ManaBox e Moxfield sulla scansione: la funzione distintiva da curare è l'inserimento a voce.
 
 - Pubblicazione: GitHub Pages, ramo `main`, cartella radice. Il repository si chiama `Grimorio` (nome storico, non rinominarlo).
-- L'app è un unico file: `index.html` (HTML, CSS e JavaScript insieme, immagini incorporate in base64).
+- L'app è `index.html` (HTML, CSS e JavaScript insieme, immagini incorporate in base64) più, dalla versione 27, `online.js` (account, amici, proposte), `qr.js` (libreria qrcode-generator, MIT, caricata solo per mostrare il QR), `manifest.webmanifest` e `icone/`. Quando cambi `online.js` aumenta anche `?v=` nel tag script in fondo a `index.html`.
 - Dati delle carte, immagini e prezzi: API di Scryfall, chiamate direttamente dal browser.
-- I dati dell'utente stanno solo nel `localStorage` del browser. Non esistono ancora account né server.
+- I dati dell'utente stanno nel `localStorage` del browser; con un account (facoltativo, versione 27) anche su Supabase. Vedi "Account e amici".
 
 ## Chi è l'utente e come lavorare con lui
 
@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 26"). Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 27"). Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -55,9 +55,19 @@ Mazzo intero sul mercato (versione 22): nella pagina del mazzo, riquadro "Mazzo 
 Trade binder unico (versione 26): tutto ciò che si offre sta nel Trade binder. La pagina mostra i raccoglitori interni (`Trade binder/<nome>`, `tbBinders`, `tbTop`, "Nuovo raccoglitore" con regola `nuovoBinder('Trade binder')`, `regolaDlg`), i filtri Tutte/Scambio/Vendita/Riservate (`tbF`, `okOffre`, valgono solo nelle pagine del Trade binder), i "Mazzi interi" sul mercato e, sotto, le "Offerte da altre cartelle" (`fuoriTB`, `fuoriHtml`: copie offerte fuori dal Trade binder, con "si trova in"). Una copia in Collezione e una nel Trade binder sono copie distinte (regola dell'utente): niente si sposta da solo. Scheda carta: riepilogo "Ne hai N: ..." e "Metti 1 copia nel Trade binder" (`metti`); avviso `unicaCopia` quando si offre l'ultima copia privata o la si toglie da un mazzo (anche nello spostamento multiplo). Migrazione `migra26` (in `folders()`, una volta sola, `copia()` prima): Vendite/In vendita e le sue sottocartelle con carte diventano raccoglitori del Trade binder con regola `sell`, quelle vuote si tolgono; la vecchia cartella `Trade` si unisce al Trade binder; percorsi aggiornati anche in `sold`, `trades[].mov`, voci `da` e `destScambio`. Contatori (Home, Smart Match, Trades, tessera del raccoglitore) con `statTB` (Trade binder + copie offerte altrove). Collezione ha la sezione "Le mie cartelle" (`personali`, cartelle al primo livello; la fila della Home ha solo l'avviso backup). "Cosa mi manca?" nella pagina del mazzo e "Controlla una decklist" nella Wish List. Market: contatori "da scambiare"/"in vendita" aprono il Trade binder filtrato. Offerte Ricevute/Inviate disattivate con "In arrivo". Carte vendute anche dai tre puntini del Trade binder.
 Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con spostamento; gestione delle cartelle; formato del mazzo con controllo di legalità; "Sistema doppioni"; ricerca dalla Home; visibilità delle cartelle (Marketplace, tre puntini).
 
+## Account e amici (versione 27, prova con pochi amici fidati)
+
+- `online.js` si attiva solo se `SB.url` e `SB.key` (chiave pubblica) sono compilati in cima al file; senza, `window.ON` non esiste e l'app resta quella di prima. `index.html` chiama sempre `window.ON?.…`. Mai mettere la chiave segreta nel repository.
+- Server: `supabase/schema.sql` (tabelle nello schema `privato`, non raggiungibile; l'app usa solo le funzioni `public.*`, che controllano chi chiede) e `supabase/functions/registra` (crea l'account; va pubblicata senza verifica del JWT). Ci si registra solo con il codice di un amico o con un invito nella tabella `privato.inviti`. Email e password, senza email di conferma: il servizio email gratuito di Supabase scrive solo ai membri del progetto, quindi niente recupero password automatico.
+- Sincronizzazione (`giro`, ogni 15 secondi a pagina visibile e 2,5 secondi dopo ogni `save()`): `db` compresso in `privato.dati` con numero di versione `rev`. `firma` ignora prezzi, cambi, lingua e vista. Se due dispositivi cambiano insieme decide la persona (`scegli_`), mai sovrascrivere da soli. Stato locale in `localStorage` `grimorio_on`, invito in attesa in `grimorio_invito`.
+- Amici: vedono solo carte offerte, Wish List e mazzi sul mercato (`vetrina_`), tranne le cartelle con `db.vis` = Privata (se manca: Amici). I dati degli altri passano da `carta`/`voceScambio` e da `esc`: non fidarsene mai.
+- Proposte: `proposta` (accetta, rifiuta, controproposta a turno) -> `accettata` -> ognuno conferma "Scambio fatto" -> `conclusa`. Solo allora ogni app aggiorna la propria collezione con `applicaScambio`, una volta sola (`db.onf` = scambi già applicati, `db.ondest` = cartella scelta alla conferma; la voce in `db.trades` ha `on` = id e `soldi` = euro in più pagati da me).
+- Provato con Postgres locale e utenti finti nel browser simulato. Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
+- Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
+
 ## Lingua
 
-Inglese predefinito, italiano a scelta (pulsante Lingua). Il testo scritto nel codice è in italiano: in inglese lo traduce il dizionario `t` (coppie italiano/inglese, si applica dalla frase più lunga alla più corta, anche ad avvisi e conferme). Per i testi nuovi usa `L('italiano','English')`. Dopo ogni modifica, apri tutte le schermate in inglese e cerca parole italiane rimaste.
+Inglese predefinito, italiano a scelta (pulsante Lingua); dalla versione 27 chi apre l'app per la prima volta con il telefono in italiano la trova in italiano. Il testo scritto nel codice è in italiano: in inglese lo traduce il dizionario `t` (coppie italiano/inglese, si applica dalla frase più lunga alla più corta, anche ad avvisi e conferme). Per i testi nuovi usa `L('italiano','English')`. Dopo ogni modifica, apri tutte le schermate in inglese e cerca parole italiane rimaste.
 
 ## Grafica
 
@@ -99,9 +109,9 @@ Il sito si aggiorna da `main`. Lavora su un ramo, poi l'utente unisce (merge) la
 ## Lavori da fare (in ordine di dipendenza)
 
 1. ~~Dicitura Wizards e credito a Scryfall nell'app.~~ Fatto nella versione 13.
-2. Icona dell'app sulla schermata Home di Android (manifesto e icone, serve più di un file).
+2. ~~Icona dell'app sulla schermata Home di Android (manifesto e icone).~~ Fatto nella versione 27.
 3. Traduzione inglese: quasi completa nella versione 14 (controllate le schermate principali); da verificare sul campo le finestre di scansione, voce e set completo, che qui non si possono aprire per intero.
-4. Fase 2 (il Marketplace della versione 15 aspetta questa fase): account (accesso con Google), sincronizzazione tra tablet e telefono, QR personale casuale e rigenerabile, richiesta d'amicizia da accettare, lista amici personale, visibilità privato/amici/community. Strumento previsto: Firebase, con regole di sicurezza. Account da creare insieme all'utente, un passaggio alla volta.
+4. In parte fatto nella versione 27 con Supabase, email e password (manca l'accesso con Google). Fase 2 (il Marketplace della versione 15 aspetta questa fase): account (accesso con Google), sincronizzazione tra tablet e telefono, QR personale casuale e rigenerabile, richiesta d'amicizia da accettare, lista amici personale, visibilità privato/amici/community. Strumento previsto: Firebase, con regole di sicurezza. Account da creare insieme all'utente, un passaggio alla volta.
 5. Fase 3: Smart Match tra amici (carte che io ho e loro cercano e viceversa), offerte ricevute/inviate/in corso e storico, "Disponibili" e conteggio corrispondenze nella Wish List.
 6. Fase 4: Market (Esplora, Giocatori, Community) e ricerca per zona scelta dall'utente (es. Aarhus).
 7. Amico di prova locale per vedere lo Smart Match prima degli account.
