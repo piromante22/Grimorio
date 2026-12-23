@@ -523,6 +523,8 @@ window.ON={
       `<p class="mute">${L('Il resto della collezione non lo vede mai nessuno.','Nobody ever sees the rest of your collection.')}</p>`+voceOn('vis',L('Scegli cartella per cartella','Choose folder by folder'),ico.cartella);
   },
   salvato,daFare,offerte,visDi,avviso:avviso_,occupato:()=>inCorso,aggiorna:()=>giro(),
+  // usati da trasloco.js: tutto salvato online, collezione compressa, finestra di accesso
+  aPosto:()=>!!st&&!inCorso&&!fermo&&!errore&&meta().sig===firma(db),comprimi,espandi,entra:()=>account(false),
   get dentro(){return dentro()},
   giocatori:()=>[...amici_.values()],
   chiHa:c=>[...amici_.values()].filter(a=>a.binder.some(x=>vuole(c,x))).map(a=>a.nick),

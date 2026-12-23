@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 33") e lo stesso numero in `versione.json` e in `?v=` di `online.js` e `aggiorna.js`. Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 34") e lo stesso numero in `versione.json` e in `?v=` di `online.js`, `aggiorna.js` e `trasloco.js`. Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -75,6 +75,11 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 ## Aggiornamento automatico (versione 33)
 
 `aggiorna.js` confronta `versione.json` con `#ver` all'apertura, al ritorno in primo piano, ogni 10 minuti e trascinando verso il basso. Se c'è una versione nuova ricarica la pagina, ma solo se nessuno sta facendo qualcosa (`occupato`), e torna alla pagina di prima. **A ogni rilascio aumentare anche `versione.json`**: se si dimentica, i dispositivi non si aggiornano da soli.
+
+## Cambio di indirizzo (versione 34)
+
+Riccardo ha scelto un indirizzo gratuito senza il suo nome utente: `https://cyclonic-trade.github.io/` (organizzazione GitHub `cyclonic-trade`, repository `cyclonic-trade.github.io`). Il vecchio `piromante22.github.io/Grimorio` deve restare pubblicato: GitHub Pages non reindirizza un sito trasferito, e lì ci sono le carte di chi non ha un account e i QR già condivisi.
+`trasloco.js` è uguale nei due indirizzi. Nel vecchio, solo se il nuovo risponde (`versione.json` >= 34): senza carte né account rimanda subito al nuovo (codice invito compreso); con un account aspetta che tutto sia salvato online (`ON.aPosto`) e fa accedere di nuovo; senza account porta `db` compresso nel link (`#porta=`). Nel nuovo, i dati arrivati dal link non sono fidati: `pulisci`, controllo della provenienza, conferma, `copia()`. **Pubblicarlo nel vecchio indirizzo solo quando l'organizzazione è di Riccardo e il nuovo sito è online.**
 
 ## Lingua
 
