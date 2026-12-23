@@ -142,9 +142,9 @@ const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const str=(x,n=200)=>String(x??'').slice(0,n),num=x=>Number.isFinite(+x)?+x:0,arr=x=>Array.isArray(x)?x:[];
 const buono=x=>x&&UU.test(x.id);
 const lingua_=x=>/^[a-z]{2,3}$/.test(x)?x:'en',cond_=x=>['NM','LP','MP','HP','DMG'].includes(x)?x:'NM';
-const carta=x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,name:str(x.name),set:str(x.set,8),q:Math.min(9999,Math.max(1,Math.floor(num(x.q))||1)),f:!!x.f,l:lingua_(x.l),cond:cond_(x.cond),av:['trade','sell','both'].includes(x.av)?x.av:'trade',eur:Math.max(0,num(x.eur))});
+const carta=x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,name:str(x.name),set:str(x.set,8),num:str(x.num,12),q:Math.min(9999,Math.max(1,Math.floor(num(x.q))||1)),f:!!x.f,l:lingua_(x.l),cond:cond_(x.cond),av:['trade','sell','both'].includes(x.av)?x.av:'trade',eur:Math.max(0,num(x.eur))});
 const voceScambio=x=>({n:str(x.n),p:Math.max(0,num(x.p)),id:x.id,f:!!x.f,l:lingua_(x.l),cond:cond_(x.cond)});
-const leggiV=(a,r,amico)=>({id:a.id,nick:a.nick,v:a.v,amico,binder:arr(r?.binder).filter(buono).map(carta),wish:arr(r?.wish).filter(buono).map(x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,any:x.any!==false,name:str(x.name),pri:!!x.pri,q:Math.max(1,num(x.q)||1),eur:Math.max(0,num(x.eur))})),
+const leggiV=(a,r,amico)=>({id:a.id,nick:a.nick,v:a.v,amico,binder:arr(r?.binder).filter(buono).map(carta),wish:arr(r?.wish).filter(buono).map(x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,any:x.any!==false,name:str(x.name),pri:!!x.pri,q:Math.max(1,num(x.q)||1),eur:Math.max(0,num(x.eur)),...(x.any===false?{f:typeof x.f==='boolean'?x.f:undefined,l:/^[a-z]{2,3}$/.test(x.l)?x.l:'',cmin:GRADI.includes(x.cmin)?x.cmin:'',set:str(x.set,8),num:str(x.num,12)}:{})})),
       mazzi:arr(r?.mazzi).map(m=>({nome:str(m?.nome,80),av:Object.hasOwn(MKT,m?.av)?m.av:'trade',pz:Math.max(0,num(m?.pz)),n:num(m?.n)}))});
 // giocatori che hanno scelto "Pubblica": si leggono solo nella pagina Market, al massimo una volta al minuto
 const pubblici_=new Map();let tPub=0;
@@ -361,7 +361,7 @@ function paginaAmico(id,tab='offre'){
   apri(`<div class="prof">${faccia(a.nick)}<h2 style="margin:0">${esc(a.nick)}</h2></div><div class="duebtn">${a.amico?`<button class="oro" data-on="nuova" data-id="${id}">${L('Proponi uno scambio','Propose a trade')}</button>`:`<button class="oro" data-on="chiedia" data-id="${id}" ${attesa?'disabled':''}>${attesa?L('Richiesta in attesa','Request pending'):L('Chiedi l\'amicizia per scambiare','Ask to be friends to trade')}</button>`}</div><div class="tabs" style="margin-top:12px"><button class="chip ${tab==='offre'?'on':''}" data-on="amico" data-id="${id}">${L('Offre','Offers')} (${a.binder.reduce((t,x)=>t+x.q,0)})</button><button class="chip ${tab==='offre'?'':'on'}" data-on="amicow" data-id="${id}">${L('Cerca','Wants')} (${a.wish.length})</button></div>`+
     (tab==='offre'?a.mazzi.map(m=>`<div class="dk"><span><b>${L('Mazzo','Deck')}: ${esc(m.nome)}</b><span class="mute">${m.n} ${L('carte','cards')} · ${L(...MKT[m.av])}</span></span><span class="dkp">${fv(m.pz)}</span></div>`).join(''):'')+
     `<input id="onq" placeholder="${L('Filtra per nome','Filter by name')}" style="width:100%"><div id="onl"></div>${a.amico?`<p><button data-on="togli" data-id="${id}" class="no">${L('Togli dagli amici','Remove friend')}</button></p>`:''}`);
-  const disegna_=()=>{const q=norm($('onq').value),v=l.filter(x=>norm(x.name).includes(q));$('onl').innerHTML=v.slice(0,100).map(x=>cartaRiga(x,`<span class="dkp">${x.q>1?x.q+'× ':''}${x.eur?fv(x.eur):''}</span>`,(tab==='offre'?L(...MKT[x.av]):x.any?L('qualsiasi edizione','any printing'):L('questa edizione','this printing'))+(x.ok?` · <b class="cer">★ ${tab==='offre'?L('la cerchi','you want it'):L('ce l\'hai','you have it')}</b>`:''))).join('')+(v.length>100?`<p class="mute">${L(`Altre ${v.length-100}: filtra per nome.`,`${v.length-100} more: filter by name.`)}</p>`:'')||`<p class="mute">${L('Nessuna carta.','No cards.')}</p>`};
+  const disegna_=()=>{const q=norm($('onq').value),v=l.filter(x=>norm(x.name).includes(q));$('onl').innerHTML=v.slice(0,100).map(x=>cartaRiga(x,`<span class="dkp">${x.q>1?x.q+'× ':''}${x.eur?fv(x.eur):''}</span>`,(tab==='offre'?L(...MKT[x.av]):x.any?L('qualsiasi edizione','any printing'):L('solo questa versione','only this version')+(x.f===false?' · '+L('non foil','non-foil'):'')+(x.cmin?' · '+(x.cmin==='NM'?'NM':L('almeno ','at least ')+x.cmin):''))+(x.ok?` · <b class="cer">★ ${tab==='offre'?L('la cerchi','you want it'):L('ce l\'hai','you have it')}</b>`:''))).join('')+(v.length>100?`<p class="mute">${L(`Altre ${v.length-100}: filtra per nome.`,`${v.length-100} more: filter by name.`)}</p>`:'')||`<p class="mute">${L('Nessuna carta.','No cards.')}</p>`};
   $('onq').oninput=disegna_;disegna_();
 }
 
@@ -380,7 +380,7 @@ function opzioni(){
   if(bz.lato==='tu')for(const x of a?.binder||[])su(x,x.q,io.wish.some(w=>vuole(w,x)));
   else{
     const v=a?.wish||[];
-    if(bz.tutte)for(const [p,l] of Object.entries(db.places)){if(!isWL(p))for(const r of l){const c=db.cards[r.id];if(!r.m&&c)su({oid:c.oid,id:c.id,name:c.name,set:c.set,f:!!r.f,l:r.l||'en',cond:r.cond||'NM',eur:price(c,r.f)},r.q,v.some(w=>vuole(w,c)))}}
+    if(bz.tutte)for(const [p,l] of Object.entries(db.places)){if(!isWL(p))for(const r of l){const c=db.cards[r.id];if(!r.m&&c)su({oid:c.oid,id:c.id,name:c.name,set:c.set,f:!!r.f,l:r.l||'en',cond:r.cond||'NM',eur:price(c,r.f)},r.q,v.some(w=>vuole(w,{oid:c.oid,id:c.id,set:c.set,num:c.num,f:!!r.f,l:r.l||'en',cond:r.cond||'NM'})))}}
     else for(const x of io.binder)su(x,x.q,v.some(w=>vuole(w,x)));
   }
   const presi={};for(const c of bz[bz.lato]){const k=kC(c);presi[k]=(presi[k]||0)+1;if(!m.has(k))m.set(k,{id:c.id,name:c.n,f:c.f,l:c.l,cond:c.cond,eur:c.p,q:0,ok:false});}

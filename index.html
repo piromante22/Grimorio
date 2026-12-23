@@ -383,6 +383,12 @@ body.spec .cerbar{display:none}
 #bar button{font-size:10px;letter-spacing:0}@media(min-width:420px){#bar button{font-size:11px}}
 .usoL{height:8px;border-radius:4px;background:#242429;overflow:hidden}.usoL i{display:block;height:100%;border-radius:4px;background:#e5b85c}.stat4.tre3{grid-template-columns:repeat(3,1fr)}
 .row .avatar{flex:none}.dk>.dkp{flex:none}.dk .mute b{display:inline;font-size:inherit}.prof .mute{display:block}
+/* versione 30: versione precisa nella Wish List */
+.versw{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.versw .chip{flex:1;min-width:150px}
+.versd{display:flex;gap:12px;margin:8px 0}.versd img{width:104px;height:auto;align-self:flex-start;border-radius:5px}.versd>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.copia{margin:14px 0}
+.versf{display:flex;gap:8px;margin:8px 0}.versf input{flex:1;min-width:0}.versf .chip{flex:none}
+.vers{display:flex;flex-direction:column;gap:5px;cursor:default}.vers b{font-size:13px}.vers .mute{font-size:12px}.vers button{width:100%;min-height:44px}.vers button.on{border-color:#E5B85C;background:#E5B85C1f}
 </style>
 </head>
 <body>
@@ -414,7 +420,7 @@ body.spec .cerbar{display:none}
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e5b85c">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e5b85c">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 29</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 31</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -550,13 +556,18 @@ const chiavi={cmc:c=>c.cmc>=7?'7+':String(c.cmc|0),rar:c=>(c.rar||'?').replace(/
 const separa=()=>db.setf?.[cur]||db.view?.ed;
 const chiave=x=>separa()?x.c.id:x.c.oid;
 let errs={};
+// Wish List (versione 30): una riga con any:false chiede proprio quella versione: edizione e finitura (r.f), più lingua (r.l) e condizione minima (r.cond) se scelte.
+// Senza any:false va bene qualsiasi edizione, normale o foil, in qualsiasi lingua.
+const esatta=r=>r.any===false;
+const versione=(r,c)=>esatta(r)?[L('Solo ','Only ')+c.setName+' #'+c.num,r.f?'foil':L('non foil','non-foil'),r.l&&(lingue[r.l]||r.l.toUpperCase()),r.cond&&(r.cond==='NM'?'NM':L('almeno ','at least ')+r.cond)].filter(Boolean).join(' · '):L('Qualsiasi edizione','Any edition');
+const voglia=(r,c)=>({oid:c.oid,id:c.id,any:!esatta(r),name:c.name,pri:!!r.pri,q:r.q,eur:price(c,r.f),...(esatta(r)?{f:!!r.f,l:r.l||'',cmin:r.cond||'',set:c.set,num:c.num}:{})});
 function rigaW(g){
   const {c,r}=g[0],k=chiave(g[0]),on=g.some(x=>x.r.pri);
-  return `<div class="wrow ${sel?.has(k)?'sel':''}" data-o="${k}"><img loading="lazy" src="${c.img}" alt="${esc(c.name)}"><div><b>${esc(c.name)}</b><div class="mute">${r.any===false?esc(c.setName):'Qualsiasi edizione'} · ${(r.l||'en').toUpperCase()}${r.f?' · foil':''}</div><div class="prezzo">${prezzo(price(c,r.f))}</div><div class="disp">${ico.persone}<span>${window.ON?.dentro?(a=>a.length?`<b class="cer">${L('Ce l\'ha','Available from')} ${esc(a.join(', '))}</b>`:L('Nessun amico ce l\'ha','No friend has it'))(ON.chiHa({oid:c.oid,id:c.id,any:r.any!==false})):L('Da altri utenti','From other users')+': —'}</span></div></div><span class="stella ${on?'on':''}" data-star="${k}" aria-label="${L('Priorità','Priority')}">${on?'★':'☆'}</span></div>`;
+  return `<div class="wrow ${sel?.has(k)?'sel':''}" data-o="${k}"><img loading="lazy" src="${c.img}" alt="${esc(c.name)}"><div><b>${esc(c.name)}</b><div class="mute">${[...new Set(g.map(x=>versione(x.r,x.c)))].map(esc).join('<br>')}</div><div class="prezzo">${prezzo(price(c,r.f))}</div><div class="disp">${ico.persone}<span>${window.ON?.dentro?(a=>a.length?`<b class="cer">${L('Ce l\'ha','Available from')} ${esc(a.join(', '))}</b>`:L('Nessun amico ce l\'ha','No friend has it'))([...new Set(g.flatMap(x=>ON.chiHa(voglia(x.r,x.c))))]):L('Da altri utenti','From other users')+': —'}</span></div></div><span class="stella ${on?'on':''}" data-star="${k}" aria-label="${L('Priorità','Priority')}">${on?'★':'☆'}</span></div>`;
 }
 function tesseraW(g){
   const {c,r}=g[0],k=chiave(g[0]),on=g.some(x=>x.r.pri);
-  return `<div class="c w ${sel?.has(k)?'sel':''}" tabindex="0" data-o="${k}"><img loading="lazy" src="${c.img}" alt="${esc(c.name)}"><b>${esc(c.name)}</b><div class="pr"><span class="prezzo">${prezzo(price(c,r.f))}</span><span class="stella ${on?'on':''}" data-star="${k}">${on?'★':'☆'}</span></div><div class="disp">${ico.persone}<span>—</span></div></div>`;
+  return `<div class="c w ${sel?.has(k)?'sel':''}" tabindex="0" data-o="${k}"><img loading="lazy" src="${c.img}" alt="${esc(c.name)}"><b>${esc(c.name)}</b><div class="pr"><span class="prezzo">${prezzo(price(c,r.f))}</span><span class="stella ${on?'on':''}" data-star="${k}">${on?'★':'☆'}</span></div>${g.filter(x=>esatta(x.r)).map(x=>`<div class="cs">${L('Solo','Only')} ${esc(x.c.set.toUpperCase())} #${esc(x.c.num)}${x.r.f?' · foil':''}</div>`).join('')}<div class="disp">${ico.persone}<span>—</span></div></div>`;
 }
 function tessera(g){
   const {c,r}=g[0],tot=g.reduce((s,x)=>s+(x.r.m?0:x.r.q),0),k=chiave(g[0]),v=db.view||{nome:1,eur:1,kr:1},p=price(c,r.f),d=(c.eur-(c.p0||c.eur))*tasso(vv().main),pc=delta(c);
@@ -815,13 +826,20 @@ $('nav').onclick=e=>{
   }
 };
 
+// Wish List: "qualsiasi edizione" oppure solo una versione precisa
+function sceltaW(x,k){
+  const r=x.r,c=x.c,si=esatta(r),op=(l,v)=>l.map(([a,n])=>`<option value="${a}" ${(v||'')===a?'selected':''}>${n}</option>`).join('');
+  return `<div class="versw"><button class="chip ${si?'':'on'}" data-vq="${k}" aria-pressed="${!si}">${L('Qualsiasi edizione','Any edition')}</button><button class="chip ${si?'on':''}" ${si?'':`data-e="${k}"`} aria-pressed="${si}">${L('Solo una versione precisa','Only one exact version')}</button></div>`+
+    (si?`<div class="versd"><img src="${c.img}" alt="${esc(c.name)}"><div><b>${esc(c.setName)} #${esc(c.num)}</b><span class="mute">${r.f?'Foil':L('Non foil','Non-foil')} · ${prezzo(price(c,r.f))}</span><button data-e="${k}">${L('Cambia edizione o foil','Change edition or foil')}</button><select data-l="${k}" aria-label="${L('Lingua','Language')}">${op([['',L('Qualsiasi lingua','Any language')],...Object.entries(lingue).filter(([v])=>v!=='x'||r.l==='x'),...(r.l&&!lingue[r.l]?[[r.l,r.l.toUpperCase()]]:[])],r.l)}</select><select data-c="${k}" aria-label="${L('Condizione','Condition')}">${op([['',L('Qualsiasi condizione','Any condition')],['NM',L('Solo NM','NM only')],...['LP','MP','HP'].map(v=>[v,L('Almeno ','At least ')+v])],r.cond==='DMG'?'':r.cond)}</select></div></div>`:
+    `<span class="mute">${L('Va bene ogni stampa della carta, normale o foil.','Any printing of the card is fine, foil or not.')} ${L('Prezzo di quella mostrata','Price of the one shown')}: ${prezzo(price(c,r.f))}</span><br>`);
+}
 function scheda(oid){
   const list=Object.entries(db.places).flatMap(([p,l])=>l.map((r,i)=>({p,i,r,c:db.cards[r.id]}))).filter(x=>(x.c.oid===oid||x.c.id===oid)&&x.p.startsWith('Wish List')===cur.startsWith('Wish List'));
   const wlS=cur.startsWith('Wish List'),mie=list.filter(x=>!x.r.m),tot=mie.reduce((t,x)=>t+x.r.q,0);
   const riep=wlS||!mie.length?'':`<p class="riep">${L(`Ne hai ${tot}`,`You have ${tot}`)}: ${mie.map(x=>`${x.r.q} ${L('in','in')} ${esc(x.p.split('/').map(titolo).join(' › '))} (${L(...DISP[avDi(x.p,x.r)]).toLowerCase()})`).join(', ')}.</p>`;
   $('dlg').innerHTML=`<button data-x>Chiudi</button> <button data-sel>Apri selezione</button><h2>${esc(list[0].c.name)}</h2>`+riep+list.map((x,k)=>
-    `<p><b>${x.r.q}× in ${esc(x.p)}</b><br><span class="mute">${esc(x.c.setName)} #${esc(x.c.num)}${x.r.f?', foil':''}, ${money(price(x.c,x.r.f))} l'una</span><br><select data-l="${k}">${Object.entries(lingue).map(([v,n])=>`<option value="${v}" ${(x.r.l||'en')===v?'selected':''}>${n}</option>`).join('')}</select> <select data-c="${k}">${['','NM','LP','MP','HP','DMG'].map(o=>`<option value="${o}" ${(x.r.cond||'')===o?'selected':''}>${o||'Condizione'}</option>`).join('')}</select>${x.p.startsWith('Wish List')?'':` <select data-av="${k}">${Object.entries(DISP).map(([v,n])=>`<option value="${v}" ${avDi(x.p,x.r)===v?'selected':''}>${L(...n)}</option>`).join('')}</select>`}${x.p.startsWith('Wish List')?` <label><input type="checkbox" data-pr="${k}" ${x.r.pri?'checked':''}> ★ priorità</label> <label><input type="checkbox" data-any="${k}" ${x.r.any===false?'':'checked'}> qualsiasi edizione</label>`:''} <button data-e="${k}">Cambia edizione</button> <button data-s="${k}">Sposta 1 copia</button>${!wlS&&!x.r.m&&!inTB(x.p)?` <button data-tb="${k}">${L('Metti 1 copia nel Trade binder','Put 1 copy in the Trade binder')}</button>`:''} <button data-go="${k}">Apri cartella</button> <button data-v="${k}">Venduta</button> <button data-d="${k}">Rimuovi 1 copia</button></p>`).join('')+'<div id="ed"></div>';
-  $('dlg').onchange=e=>{const d=e.target.dataset;if(d.l)list[d.l].r.l=e.target.value;if(d.c)list[d.c].r.cond=e.target.value;if(d.pr)list[d.pr].r.pri=e.target.checked;if(d.any)list[d.any].r.any=e.target.checked;
+    `<div class="copia"><b>${x.r.q}× in ${esc(x.p)}</b><br>${isWL(x.p)?sceltaW(x,k):`<span class="mute">${esc(x.c.setName)} #${esc(x.c.num)}${x.r.f?', foil':''}, ${money(price(x.c,x.r.f))} l'una</span><br><select data-l="${k}">${Object.entries(lingue).map(([v,n])=>`<option value="${v}" ${(x.r.l||'en')===v?'selected':''}>${n}</option>`).join('')}</select> <select data-c="${k}">${['','NM','LP','MP','HP','DMG'].map(o=>`<option value="${o}" ${(x.r.cond||'')===o?'selected':''}>${o||'Condizione'}</option>`).join('')}</select>`}${x.p.startsWith('Wish List')?'':` <select data-av="${k}">${Object.entries(DISP).map(([v,n])=>`<option value="${v}" ${avDi(x.p,x.r)===v?'selected':''}>${L(...n)}</option>`).join('')}</select>`}${x.p.startsWith('Wish List')?` <label><input type="checkbox" data-pr="${k}" ${x.r.pri?'checked':''}> ★ priorità</label>`:` <button data-e="${k}">Cambia edizione</button>`} <button data-s="${k}">Sposta 1 copia</button>${!wlS&&!x.r.m&&!inTB(x.p)?` <button data-tb="${k}">${L('Metti 1 copia nel Trade binder','Put 1 copy in the Trade binder')}</button>`:''} <button data-go="${k}">Apri cartella</button> <button data-v="${k}">Venduta</button> <button data-d="${k}">Rimuovi 1 copia</button></div>`).join('')+'<div id="ed"></div>';
+  $('dlg').onchange=e=>{const d=e.target.dataset;if(d.l){if(e.target.value)list[d.l].r.l=e.target.value;else delete list[d.l].r.l}if(d.c)list[d.c].r.cond=e.target.value;if(d.pr)list[d.pr].r.pri=e.target.checked;
     if(d.av){const x=list[d.av],v=e.target.value;let n=x.r.q;if(n>1){n=parseInt(prompt(L('Per quante copie? (su ','For how many copies? (of ')+x.r.q+')',x.r.q));if(!(n>0))return scheda(oid);n=Math.min(n,x.r.q)}
       if(['trade','sell','both'].includes(v)&&avDi(x.p,x.r)==='private'){const w=unicaCopia(x.c.oid,n,x);if(w&&!confirm(w))return scheda(oid)}if(n<x.r.q){x.r.q-=n;db.places[x.p].splice(x.i+1,0,{...x.r,q:n,av:v})}else x.r.av=v;save();draw();return scheda(oid)}
     save();draw()};
@@ -846,7 +864,14 @@ function scheda(oid){
       if(--x.r.q===0)db.places[x.p].splice(x.i,1);
       save();menu(cur);list.length===1&&!x.r.q?$('dlg').close():scheda(oid);
     }
-    if(t.dataset.e)edizioni(list[t.dataset.e],list[t.dataset.e].c.oid);
+    if(t.dataset.e){const x=list[t.dataset.e];isWL(x.p)?versioni(x,x.c.oid):edizioni(x,x.c.oid)}
+    if(t.dataset.vq&&esatta(list[t.dataset.vq].r)){
+      const x=list[t.dataset.vq],l=db.places[x.p],y=l.find(r=>!esatta(r)&&db.cards[r.id]?.oid===x.c.oid);
+      for(const c of ['any','l','cond','f'])delete x.r[c];
+      if(!x.c.eur&&x.c.foil)x.r.f=true; // stampa solo foil: serve al prezzo mostrato
+      if(y){y.q+=x.r.q;if(x.r.pri)y.pri=true;l.splice(x.i,1)}
+      save();draw();return scheda(oid);
+    }
     if(t.dataset.tb){
       const x=list[t.dataset.tb],l=tbBinders();
       if(l.length===1)return metti(x,'Trade binder');
@@ -858,7 +883,7 @@ function scheda(oid){
       const x=list[t.dataset.s],to=prompt('Sposta in quale mazzo o raccoglitore?\n'+folders().join(', '))?.trim();
       if(!to||to===x.p)return;
       if(inTB(to)&&!inTB(x.p)){const w=unicaCopia(x.c.oid,1,x);if(w&&!confirm(w))return}
-      copia();const dest=(db.places[to]??=[]),nr={...x.r,q:1};if(inTB(to)&&nr.av==='private')delete nr.av;const same=dest.find(r=>r.id===nr.id&&r.f===nr.f&&r.av===nr.av&&r.l===nr.l&&r.cond===nr.cond);
+      copia();const dest=(db.places[to]??=[]),nr={...x.r,q:1};if(inTB(to)&&nr.av==='private')delete nr.av;const same=dest.find(r=>r.id===nr.id&&r.f===nr.f&&r.av===nr.av&&r.l===nr.l&&r.cond===nr.cond&&esatta(r)===esatta(nr));
       same?same.q++:dest.push(nr);
       if(to.startsWith('Wish List')&&!x.p.startsWith('Wish List'))x.r.q++;
       if(--x.r.q===0)db.places[x.p].splice(x.i,1);
@@ -877,12 +902,56 @@ function scheda(oid){
   }
   if(!$('dlg').open)$('dlg').showModal();
 }
+async function stampe(oid){
+  let url=`https://api.scryfall.com/cards/search?unique=prints&order=released&q=oracleid:${oid}+game:paper`;const l=[];
+  while(url){const r=await api(url);l.push(...r.data);url=r.has_more&&r.next_page}
+  return l;
+}
+// come si riconosce una stampa speciale (dati di Scryfall)
+function particolari(c){
+  const fe=c.frame_effects||[],t=[];
+  if(c.full_art)t.push('Full art');
+  if(c.border_color==='borderless')t.push(L('Senza bordi','Borderless'));
+  if(fe.includes('extendedart'))t.push('Extended art');
+  if(fe.includes('showcase'))t.push('Showcase');
+  if(c.textless)t.push(L('Senza testo','Textless'));
+  if(c.promo)t.push('Promo');
+  if(c.lang&&c.lang!=='en')t.push(lingue[c.lang]||c.lang.toUpperCase());
+  return t;
+}
+// Wish List: scelta della versione precisa. Un tocco sceglie insieme edizione e finitura.
+async function versioni(x,oid){
+  const box=$('ed');box.onclick=null;box.textContent=L('Carico le edizioni…','Loading editions…');
+  try{
+    const l=await stampe(oid);if(!box.isConnected)return;
+    let spec=false;
+    box.innerHTML=`<h3>${L('Quale versione vuoi?','Which version do you want?')}</h3><p class="mute">${L('Tocca Normale o Foil sotto la versione che cerchi.','Tap Regular or Foil under the version you want.')}</p>`+(x.r.q>1?`<p><label>${L('Per quante copie?','For how many copies?')} <input id="nq" type="number" min="1" max="${x.r.q}" value="${x.r.q}" style="width:70px"></label></p>`:'')+
+      `<div class="versf"><input id="vf" autocomplete="off" placeholder="${L('Filtra per set o numero','Filter by set or number')}"><button class="chip" id="vs" aria-pressed="false">${L('Solo speciali','Special only')}</button></div><div class="grid" id="vl"></div>`;
+    const disegna=()=>{
+      const q=norm($('vf').value);
+      $('vl').innerHTML=l.filter(c=>norm(`${c.set_name} ${c.set} ${c.collector_number}`).includes(q)&&(!spec||particolari(c).length)).map(c=>{
+        const fin=c.finishes||['nonfoil','foil'],t=particolari(c),b=(f,n,p)=>`<button data-id="${c.id}" data-f="${f}" class="${esatta(x.r)&&c.id===x.r.id&&!!x.r.f===!!f?'on':''}">${n}<br><small>${p?fv(+p):L('prezzo n/d','no price')}</small></button>`;
+        return `<div class="c vers"><img loading="lazy" src="${esc(img(c)||'')}" alt="${esc(c.set_name)}"><b>${esc(c.set_name)} #${esc(c.collector_number)}</b><span class="mute">${esc([(c.released_at||'').slice(0,4),...t].filter(Boolean).join(' · '))}</span>${fin.includes('nonfoil')?b('',L('Normale','Regular'),c.prices.eur):''}${fin.includes('foil')?b(1,'Foil',c.prices.eur_foil):fin.includes('etched')?b(1,'Foil etched',c.prices.eur_foil):''}</div>`}).join('')||`<p class="mute">${L('Nessuna versione trovata.','No versions found.')}</p>`;
+    };
+    $('vf').oninput=disegna;
+    $('vs').onclick=()=>{spec=!spec;$('vs').classList.toggle('on',spec);$('vs').setAttribute('aria-pressed',spec);disegna()};
+    box.onclick=e=>{
+      const b=e.target.closest('[data-id]');if(!b)return;
+      const n=Math.min(x.r.q,Math.max(1,parseInt($('nq')?.value)||x.r.q)),p=db.places[x.p],nr={...x.r,id:slim(l.find(c=>c.id===b.dataset.id)).id,q:n,f:!!b.dataset.f,any:false};
+      delete nr.auto;if(!esatta(x.r)){delete nr.l;delete nr.cond}
+      box.onclick=null;
+      if(n===x.r.q)p.splice(p.indexOf(x.r),1);else x.r.q-=n;
+      const y=p.find(r=>esatta(r)&&r.id===nr.id&&!!r.f===nr.f&&(r.l||'')===(nr.l||'')&&(r.cond||'')===(nr.cond||''));
+      if(y){y.q+=n;if(nr.pri)y.pri=true}else p.push(nr);
+      save();draw();scheda(oid);$('dlg').scrollTop=0;
+    };
+    disegna();box.scrollIntoView?.({block:'start'});
+  }catch(e){box.textContent=L('Edizioni non caricate: ','Editions not loaded: ')+e.message}
+}
 async function edizioni(x,oid){
   const box=$('ed');box.textContent='Carico le edizioni…';
   try{
-    let url=`https://api.scryfall.com/cards/search?unique=prints&order=released&q=oracleid:${oid}+game:paper`,prints=[];
-    while(url){const r=await api(url);prints.push(...r.data);url=r.has_more&&r.next_page}
-    prints=prints.map(slim);
+    const prints=(await stampe(oid)).map(slim);
     box.innerHTML=`<p>Quante copie cambiare? <input id="nq" type="number" min="1" max="${x.r.q}" value="1" style="width:70px"> <label><input id="nf" type="checkbox" ${x.r.f?'checked':''}> foil</label></p><div class="grid">`+
       prints.map(c=>`<div class="c ${c.id===x.r.id?'sel':''}" tabindex="0" data-id="${c.id}"><img loading="lazy" src="${c.img}" alt=""><div>${esc(c.setName)} #${esc(c.num)}</div><div class="mute">${money(c.eur)}<br>foil: ${money(c.foil)}</div></div>`).join('')+'</div>';
     box.onclick=e=>{
@@ -891,7 +960,7 @@ async function edizioni(x,oid){
       const n=Math.min(x.r.q,Math.max(1,parseInt($('nq').value)||1)),l=db.places[x.p];
       x.r.q-=n;
       if(!x.r.q)l.splice(x.i,1);
-      l.push({id,q:n,f:$('nf').checked});
+      l.push({...x.r,id,q:n,f:$('nf').checked}); // lingua, condizione e disponibilità restano
       save();draw();scheda(oid);
     };
   }catch(e){box.textContent='Edizioni non caricate: '+e.message}
@@ -961,13 +1030,18 @@ document.querySelectorAll('dialog').forEach(d=>{
 function apri(html){stop();delete add.dataset.chiedi;delete add.dataset.testo;add.innerHTML='<button onclick="add.close()">Chiudi</button>'+html;if(!add.open)add.showModal()}
 const named=n=>api('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(n));
 function proponi(raw,done,again){
-  const c=slim(raw);
-  apri(`<div class="c" style="max-width:220px"><img src="${c.img}" alt=""><b>${esc(c.name)}</b><div>${esc(c.setName)} #${esc(c.num)}</div><div>${money(c.eur)} (foil ${money(c.foil)})</div></div><p><label><input type="checkbox" id="pf"> foil</label> <button id="ok">Aggiungi</button> <button id="no">Riprova</button></p>`);
-  $('ok').onclick=()=>{done(c,$('pf').checked);again()};
+  const c=slim(raw),wl=done===inFolder&&isWL(cur);
+  apri(`<div class="c" style="max-width:220px"><img src="${c.img}" alt=""><b>${esc(c.name)}</b><div>${esc(c.setName)} #${esc(c.num)}</div><div>${money(c.eur)} (foil ${money(c.foil)})</div></div><p>${wl?`<button id="ok">${L('Va bene qualsiasi edizione','Any edition is fine')}</button> <button id="okv">${L('Voglio una versione precisa','I want an exact version')}</button>`:'<label><input type="checkbox" id="pf"> foil</label> <button id="ok">Aggiungi</button>'} <button id="no">Riprova</button></p>`);
+  $('ok').onclick=()=>{done(c,!wl&&$('pf').checked);again()};
+  if(wl)$('okv').onclick=()=>{
+    done(c,false);again();add.close();
+    const r=(db.places[cur]||[]).find(r=>r.id===c.id&&!r.f&&!esatta(r));
+    scheda(c.oid);if(r)versioni({p:cur,r,c},c.oid);
+  };
   $('no').onclick=again;
 }
 function inFolder(c,f){
-  const l=db.places[cur]??=[],same=l.find(r=>r.id===c.id&&r.f===f);
+  const l=db.places[cur]??=[],same=l.find(r=>r.id===c.id&&!!r.f===!!f&&!esatta(r));
   same?(same.m?posseduta(same):same.q++):l.push({id:c.id,q:1,f});
   save();draw();
 }
@@ -1308,7 +1382,7 @@ function sceltaDest(t,poi){
 const isWL=p=>p==='Wish List'||p.startsWith('Wish List/');
 function ordineDare(p){return p==='Trade binder'||p.startsWith('Trade binder/')?0:p.startsWith('Vendite/In vendita')?1:p==='Collezione'?2:p.startsWith('Mazzi')?4:3}
 function togli1(p,r){r.q--;if(r.q<=0)db.places[p].splice(db.places[p].indexOf(r),1)}
-function rimetti(p,r){const l=db.places[p]??=[],same=l.find(x=>x.id===r.id&&!!x.f===!!r.f&&!x.m&&(x.l||'')===(r.l||'')&&(x.cond||'')===(r.cond||'')&&x.av===r.av);same?same.q++:l.push({...r,q:1})}
+function rimetti(p,r){const l=db.places[p]??=[],same=l.find(x=>x.id===r.id&&!!x.f===!!r.f&&!x.m&&(x.l||'')===(r.l||'')&&(x.cond||'')===(r.cond||'')&&x.av===r.av&&esatta(x)===esatta(r));same?same.q++:l.push({...r,q:1})}
 // soldi = euro in più che pago io (negativo: li ricevo), solo negli scambi con un amico
 function chiudiScambio(t,dest){
   const dai=t.l[0].filter(c=>c.id),ricevi=t.l[1].filter(c=>c.id),vecchie=t.l[0].length+t.l[1].length-dai.length-ricevi.length;
@@ -1336,11 +1410,10 @@ function applicaScambio(t,dest){
     const l=db.places[dest]??=[],lg=c.l&&c.l!=='en'?c.l:undefined,cd=c.cond&&c.cond!=='NM'?c.cond:undefined,same=l.find(r=>r.id===c.id&&!!r.f===!!c.f&&!r.m&&(r.cond==='NM'?undefined:r.cond)===cd&&!r.av&&(r.l==='en'?undefined:r.l)===lg);
     same?same.q++:l.push({id:c.id,q:1,f:c.f,...(lg?{l:lg}:{}),...(cd?{cond:cd}:{})});
     mov.messe.push({p:dest,id:c.id,f:c.f});
-    const oid=db.cards[c.id]?.oid;
-    for(const [p,wl] of Object.entries(db.places))if(isWL(p)){
-      const r=wl.find(r=>r.q>0&&(r.id===c.id||(r.any!==false&&oid&&db.cards[r.id]?.oid===oid)));
-      if(r){const {q,...resto}=r;mov.wl.push({p,r:resto});togli1(p,r);break}
-    }
+    // prima le richieste di una versione precisa, poi quelle "qualsiasi edizione"
+    const nuova=db.cards[c.id],cerca=r=>r.q>0&&db.cards[r.id]&&(nuova?vuole({...voglia(r,db.cards[r.id]),cmin:''},{oid:nuova.oid,id:c.id,set:nuova.set,num:nuova.num,f:c.f,l:c.l||r.l}):r.id===c.id);
+    const voci=Object.entries(db.places).filter(([p])=>isWL(p)).flatMap(([p,l])=>l.filter(cerca).map(r=>({p,r}))),v=voci.find(x=>esatta(x.r))||voci[0];
+    if(v){const {q,...resto}=v.r;mov.wl.push({p:v.p,r:resto});togli1(v.p,v.r)}
   }
   t.mov=mov;t.done=Date.now();
   return L(`Collezione aggiornata: ${mov.tolte.length} carte tolte, ${mov.messe.length} aggiunte in ${dest}`,`Collection updated: ${mov.tolte.length} cards removed, ${mov.messe.length} added to ${dest}`)+(mov.wl.length?L(`, ${mov.wl.length} tolte dalla Wish List`,`, ${mov.wl.length} removed from the Wish List`):'')+'.'+(mancano.length?'\n\n'+L('Non trovate nella collezione (nessuna modifica): ','Not found in your collection (nothing changed): ')+mancano.join(', '):'');
@@ -1839,16 +1912,18 @@ function mioProfilo(ok=()=>true){
   const binder=[],wish=[];
   for(const [p,l] of Object.entries(db.places))if(ok(p))for(const r of l){
     const c=db.cards[r.id];if(!c)continue;
-    if(p==='Wish List'||p.startsWith('Wish List/')){wish.push({oid:c.oid,id:c.id,any:r.any!==false,name:c.name,pri:!!r.pri,q:r.q,eur:price(c,r.f)});continue}
+    if(p==='Wish List'||p.startsWith('Wish List/')){wish.push(voglia(r,c));continue}
     const av=avDi(p,r);if(r.m||av==='private'||av==='reserved')continue;
     const mk=db.mkt?.[p];if(mk?.av&&!mk.sing&&(!r.av||r.av==='private'))continue; // il mazzo va solo intero
-    binder.push({oid:c.oid,id:c.id,name:c.name,set:c.set,q:r.q,f:!!r.f,l:r.l||'en',cond:r.cond||'NM',av,eur:price(c,r.f)});
+    binder.push({oid:c.oid,id:c.id,name:c.name,set:c.set,num:c.num,q:r.q,f:!!r.f,l:r.l||'en',cond:r.cond||'NM',av,eur:price(c,r.f)});
   }
   const mazziInteri=Object.entries(db.mkt||{}).filter(([p,m])=>m.av&&ok(p)&&stat(p).n).map(([p,m])=>{const {l,n,v}=stat(p);return{nome:p.split('/').pop(),av:m.av,pz:m.pz||v,valore:v,n,sing:!!m.sing,carte:l.map(r=>({oid:db.cards[r.id].oid,id:r.id,q:r.q,f:!!r.f}))}});
   return{nick:db.nick||'',geo:geo(),binder,wish,mazzi:mazziInteri};
 }
 // Smart Match: solo se TUTTE E DUE le persone hanno qualcosa che l'altra cerca
-const vuole=(w,x)=>w.oid===x.oid&&(w.any||w.id===x.id);
+// w = carta cercata (voglia), x = copia offerta. La stessa stampa può avere id diversi per lingua: valgono anche set e numero.
+const GRADI=['NM','LP','MP','HP','DMG'];
+const vuole=(w,x)=>w.oid===x.oid&&(w.any||(w.id===x.id||!!w.set&&!!w.num&&w.set===x.set&&w.num===x.num)&&(w.f===undefined||!!w.f===!!x.f)&&(!w.l||w.l===(x.l||'en'))&&(!w.cmin||GRADI.indexOf(x.cond||'NM')<=GRADI.indexOf(w.cmin)));
 const scambiabile=x=>x.av==='trade'||x.av==='both';
 function smartMatch(io,altro){
   const ricevo=altro.binder.filter(x=>scambiabile(x)&&io.wish.some(w=>vuole(w,x)));
@@ -2287,6 +2362,6 @@ fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+Object.keys(VALU
     db.rate=d.rates.DKK;db.rates={...db.rates,...d.rates};$('cambio').value=db.rate;save();draw();
   }).catch(()=>{});
 </script>
-<script src="online.js?v=29"></script>
+<script src="online.js?v=31"></script>
 </body>
 </html>
