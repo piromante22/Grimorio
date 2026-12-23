@@ -402,6 +402,11 @@ body.spec .cerbar{display:none}
 .copia{margin:14px 0}
 .versf{display:flex;gap:8px;margin:8px 0}.versf input{flex:1;min-width:0}.versf .chip{flex:none}
 .vers{display:flex;flex-direction:column;gap:5px;cursor:default}.vers b{font-size:13px}.vers .mute{font-size:12px}.vers button{width:100%;min-height:44px}.vers button.on{border-color:#E5B85C;background:#E5B85C1f}
+/* versione 33: trascina verso il basso per aggiornare */
+html,body{overscroll-behavior-y:contain}
+#tira{position:fixed;top:-52px;left:50%;z-index:50;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#17171B;border:1px solid #E5B85C73;color:#E5B85C;box-shadow:0 6px 18px #000a;transform:translate(-50%,0);opacity:0;pointer-events:none}
+#tira.ok{background:#E5B85C}#tira.ok .i{stroke:#0B0B0D}
+#tira.gira{opacity:1;transform:translate(-50%,72px)}#tira.gira .i{animation:tira .8s linear infinite}@keyframes tira{to{rotate:360deg}}
 </style>
 </head>
 <body>
@@ -433,7 +438,7 @@ body.spec .cerbar{display:none}
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e5b85c">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e5b85c">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 32</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 33</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -445,6 +450,7 @@ const save=()=>{Object.values(db.places).flat().forEach(r=>r.d??=Date.now());try
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(url,body){
+  api.t=Date.now();
   await wait(550);
   const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
   if(!r.ok)throw new Error('Scryfall risponde '+r.status);
@@ -2375,6 +2381,7 @@ fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+Object.keys(VALU
     db.rate=d.rates.DKK;db.rates={...db.rates,...d.rates};$('cambio').value=db.rate;save();draw();
   }).catch(()=>{});
 </script>
-<script src="online.js?v=32"></script>
+<script src="online.js?v=33"></script>
+<script src="aggiorna.js?v=33"></script>
 </body>
 </html>
