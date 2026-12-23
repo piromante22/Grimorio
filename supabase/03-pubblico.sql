@@ -1,6 +1,5 @@
 -- Versione 29: ognuno sceglie se le sue carte offerte e la Wish List sono pubbliche, solo per gli amici o private.
 -- "pub" è la parte pubblica, che l'app manda a parte: chi non ha scelto Pubblica ha pub vuoto e non compare a nessuno.
-alter table privato.vetrine add column pub jsonb check(pub is null or octet_length(pub::text)<=4000000);
 alter table privato.vetrine add column if not exists pub jsonb check(pub is null or octet_length(pub::text)<=4000000);
 create index if not exists vetrine_pub on privato.vetrine(quando desc) where pub is not null;
 
