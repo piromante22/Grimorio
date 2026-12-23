@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 28"). Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 29"). Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -60,10 +60,11 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 - `online.js` si attiva solo se `SB.url` e `SB.key` (chiave pubblica) sono compilati in cima al file; senza, `window.ON` non esiste e l'app resta quella di prima. `index.html` chiama sempre `window.ON?.…`. Mai mettere la chiave segreta nel repository.
 - Server: `supabase/schema.sql` (tabelle nello schema `privato`, non raggiungibile; l'app usa solo le funzioni `public.*`, che controllano chi chiede) e `supabase/functions/registra` (crea l'account; va pubblicata senza verifica del JWT). Ci si registra solo con il codice di un amico o con un invito nella tabella `privato.inviti`. Email e password, senza email di conferma: il servizio email gratuito di Supabase scrive solo ai membri del progetto, quindi niente recupero password automatico.
 - Sincronizzazione (`giro`, ogni 15 secondi a pagina visibile e 2,5 secondi dopo ogni `save()`): `db` compresso in `privato.dati` con numero di versione `rev`. `firma` ignora prezzi, cambi, lingua e vista. Se due dispositivi cambiano insieme decide la persona (`scegli_`), mai sovrascrivere da soli. Stato locale in `localStorage` `grimorio_on`, invito in attesa in `grimorio_invito`.
-- Amici: vedono solo carte offerte, Wish List e mazzi sul mercato (`vetrina_`), tranne le cartelle con `db.vis` = Privata (se manca: Amici). I dati degli altri passano da `carta`/`voceScambio` e da `esc`: non fidarsene mai.
+- Amici: vedono solo carte offerte, Wish List e mazzi sul mercato (`vetrina_`), secondo la visibilità (`visDi`): scelta della cartella o di quella che la contiene (`db.vis`: Pubblica/Amici/Privata; il vecchio Community vale Amici), poi quella generale delle Impostazioni (`db.visBase`, se manca Amici). Pubblica = chiunque abbia un account (`supabase/03-pubblico.sql`, colonna `pub`): si vede in Explore e Players, mai nello Smart Match; per scambiare serve comunque l'amicizia. I dati degli altri passano da `carta`/`voceScambio` e da `esc`: non fidarsene mai.
 - Proposte: `proposta` (accetta, rifiuta, controproposta a turno) -> `accettata` -> ognuno conferma "Scambio fatto" -> `conclusa`. Solo allora ogni app aggiorna la propria collezione con `applicaScambio`, una volta sola (`db.onf` = scambi già applicati, `db.ondest` = cartella scelta alla conferma; la voce in `db.trades` ha `on` = id e `soldi` = euro in più pagati da me).
 - Progetto Supabase: `cyclonic-trade` (eu-central-1, piano gratuito: va in pausa dopo 7 giorni senza uso).
 - Provato con utenti finti nel browser simulato, con Postgres locale e poi sul server vero (registrazione, amicizia, proposta, doppia conferma, eliminazione account). Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
+- Impostazioni (versione 29, `menuHome`): ingranaggio in alto a destra nella Home, sesta voce "Opzioni" nella barra sotto (scelta dell'utente: tutti e due) e pulsante nel profilo in Market.
 - Numeri dell'app (versione 28, `supabase/02-numeri.sql`): menu > account > "Numeri dell'app", solo per chi ha `privato.profili.admin` (Riccardo). Solo conteggi; `numeri()` controlla sul server. Limiti del piano gratuito in `LIMITI`.
 - Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
 
@@ -79,7 +80,7 @@ Inglese predefinito, italiano a scelta (pulsante Lingua); dalla versione 27 chi 
 - Originali del logo e delle illustrazioni: file del progetto `anteprima-grafica/originali/`.
 - Le immagini decorative dell'app sono state schiarite (versione 14); quelle delle carte di Scryfall non si toccano. Immagini di riferimento dell'utente e logo (vortice dorato con serratura): nelle variabili CSS `--vault`, `--portal`, `--deckbox`, `--binder`, `--binders`, `--decks` e nel titolo.
 - Home in una sola schermata (versione 24, richiesta dell'utente): non scorre in verticale finché il campo di ricerca è vuoto (CSS `body.home:not(:has(#cerca:not(:placeholder-shown)))`). Le tessere Mazzi e Trade binder si allungano o accorciano per riempire lo spazio; avviso backup, Trading Post e cartelle personali stanno in una fila che scorre di lato (`.strip`); sulla Home è nascosta la dicitura legale (resta nelle altre pagine). Il numero di versione resta visibile.
-- Tutto deve essere navigabile: toccando un elemento si va alla pagina corrispondente. Barra in basso: Home, Collezione, Trades, Wish List, Market.
+- Tutto deve essere navigabile: toccando un elemento si va alla pagina corrispondente. Barra in basso: Home, Collezione, Trades, Wish List, Market, Opzioni (Impostazioni).
 
 ## Regole esterne da rispettare
 

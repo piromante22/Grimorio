@@ -123,11 +123,11 @@ function scegli_(){
 }
 
 // ---------- cosa vedono gli amici ----------
-const visDi=p=>{for(let k=p;k;k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'')if(db.vis?.[k])return db.vis[k];return'Amici'};
-const vetrina_=()=>{const p=mioProfilo(p=>visDi(p)!=='Privata');return{binder:p.binder,wish:p.wish,mazzi:p.mazzi.map(({nome,av,pz,n})=>({nome,av,pz,n}))}};
+const visDi=p=>{for(let k=p;k;k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'')if(db.vis?.[k])return db.vis[k]==='Community'?'Amici':db.vis[k];return db.visBase||'Amici'};
+const vetrina_=ok=>{const p=mioProfilo(ok);return{binder:p.binder,wish:p.wish,mazzi:p.mazzi.map(({nome,av,pz,n})=>({nome,av,pz,n}))}};
 async function pubblica(){
-  const v=vetrina_(),h=hash(JSON.stringify(v));if(meta().vsig===h)return;
-  await rpc('pubblica',{p_vetrina:v});setMeta({vsig:h});
+  const v=vetrina_(p=>visDi(p)!=='Privata'),x=vetrina_(p=>visDi(p)==='Pubblica'),pub=x.binder.length||x.wish.length||x.mazzi.length?x:null,h=hash(JSON.stringify([v,pub]));if(meta().vsig===h)return;
+  await rpc('pubblica',{p_vetrina:v,p_pub:pub});setMeta({vsig:h});
 }
 // i dati degli altri non sono fidati: si tengono solo i campi noti, del tipo giusto
 const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -136,14 +136,26 @@ const buono=x=>x&&UU.test(x.id);
 const lingua_=x=>/^[a-z]{2,3}$/.test(x)?x:'en',cond_=x=>['NM','LP','MP','HP','DMG'].includes(x)?x:'NM';
 const carta=x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,name:str(x.name),set:str(x.set,8),q:Math.min(9999,Math.max(1,Math.floor(num(x.q))||1)),f:!!x.f,l:lingua_(x.l),cond:cond_(x.cond),av:['trade','sell','both'].includes(x.av)?x.av:'trade',eur:Math.max(0,num(x.eur))});
 const voceScambio=x=>({n:str(x.n),p:Math.max(0,num(x.p)),id:x.id,f:!!x.f,l:lingua_(x.l),cond:cond_(x.cond)});
+const leggiV=(a,r,amico)=>({id:a.id,nick:a.nick,v:a.v,amico,binder:arr(r?.binder).filter(buono).map(carta),wish:arr(r?.wish).filter(buono).map(x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,any:x.any!==false,name:str(x.name),pri:!!x.pri,q:Math.max(1,num(x.q)||1),eur:Math.max(0,num(x.eur))})),
+      mazzi:arr(r?.mazzi).map(m=>({nome:str(m?.nome,80),av:Object.hasOwn(MKT,m?.av)?m.av:'trade',pz:Math.max(0,num(m?.pz)),n:num(m?.n)}))});
+// giocatori che hanno scelto "Pubblica": si leggono solo nella pagina Market, al massimo una volta al minuto
+const pubblici_=new Map();let tPub=0;
+async function pubblici(){
+  if(cur!=='%'||Date.now()-tPub<60000)return false;tPub=Date.now();
+  const l=await rpc('giocatori_pubblici');let nuovi=false;
+  for(const id of [...pubblici_.keys()])if(!l.some(a=>a.id===id)){pubblici_.delete(id);nuovi=true}
+  for(const a of l){if(!UU.test(a.id)||pubblici_.get(a.id)?.v===a.v)continue;
+    try{pubblici_.set(a.id,leggiV(a,await rpc('vetrina',{p_id:a.id}),false));nuovi=true}catch(e){if(e.codice!=='NON_AMICI')throw e}}
+  return nuovi;
+}
+const chi=id=>amici_.get(id)||pubblici_.get(id);
 async function vetrine(){
   let nuove=false;
   for(const id of [...amici_.keys()])if(!st.amici.some(a=>a.id===id&&a.stato==='amici')){amici_.delete(id);nuove=true}
   for(const a of st.amici.filter(a=>a.stato==='amici')){
     const x=amici_.get(a.id);if(x&&x.v===a.v){x.nick=a.nick;continue}
     const r=a.v?await rpc('vetrina',{p_id:a.id}):null;
-    amici_.set(a.id,{id:a.id,nick:a.nick,v:a.v,amico:true,binder:arr(r?.binder).filter(buono).map(carta),wish:arr(r?.wish).filter(buono).map(x=>({oid:UU.test(x.oid)?x.oid:'',id:x.id,any:x.any!==false,name:str(x.name),pri:!!x.pri,q:Math.max(1,num(x.q)||1),eur:Math.max(0,num(x.eur))})),
-      mazzi:arr(r?.mazzi).map(m=>({nome:str(m?.nome,80),av:m?.av in MKT?m.av:'trade',pz:Math.max(0,num(m?.pz)),n:num(m?.n)}))});nuove=true;
+    amici_.set(a.id,leggiV(a,r,true));pubblici_.delete(a.id);nuove=true;
   }
   return nuove;
 }
@@ -191,6 +203,7 @@ function giro(){
       await sincronizza();
       if(await vetrine())cambia=true;
       if(!fermo){await applica();await pubblica()}
+      if(await pubblici())cambia=true;
     }catch(e){if(e instanceof Errore){if(errore!==e.codice)cambia=true;errore=e.codice}else{console.error(e);errore='SERVER'}}
     finally{inCorso=false}
     if(cambia)ridisegna();
@@ -223,7 +236,7 @@ function account(nuovo){
   apri(`<h2>${nuovo?L('Crea il tuo account','Create your account'):L('Accedi','Sign in')}</h2>${nuovo&&c?`<p>${L('Sei stato invitato. Crea l\'account e chi ti ha invitato riceve la tua richiesta di amicizia.','You have been invited. Create your account and the person who invited you gets your friend request.')}</p>`:''}<form id="onf" class="f1">`+
     (nuovo?campo('on_c',L('Codice invito (di un amico)','Invite code (from a friend)'),`value="${esc(c)}" maxlength="8" autocapitalize="characters" autocomplete="off" required`)+campo('on_n','Nickname',`value="${esc(db.nick||'')}" minlength="2" maxlength="30" autocomplete="nickname" required`):'')+
     campo('on_e','Email','type="email" autocomplete="email" required')+campo('on_p','Password',`type="password" minlength="8" maxlength="72" autocomplete="${nuovo?'new':'current'}-password" required`)+
-    (nuovo?`<label style="flex-direction:row;align-items:flex-start;gap:10px;margin:10px 0"><input type="checkbox" id="on_ok" required style="width:22px;height:22px;flex:none"><span>${L('Ho almeno 16 anni. Email, nickname e collezione vengono salvati online; i miei amici vedono solo nickname, carte che offro e Wish List. Posso cancellare tutto quando voglio.','I am at least 16. Email, nickname and collection are saved online; my friends only see my nickname, the cards I offer and my Wish List. I can delete everything at any time.')}</span></label>`:'')+
+    (nuovo?`<label style="flex-direction:row;align-items:flex-start;gap:10px;margin:10px 0"><input type="checkbox" id="on_ok" required style="width:22px;height:22px;flex:none"><span>${L('Ho almeno 16 anni. Email, nickname e collezione vengono salvati online; all\'inizio solo i miei amici vedono nickname, carte che offro e Wish List. Posso cancellare tutto quando voglio.','I am at least 16. Email, nickname and collection are saved online; at first only my friends see my nickname, the cards I offer and my Wish List. I can delete everything at any time.')}</span></label>`:'')+
     `<p id="on_m" class="err" role="alert"></p><button class="oro">${nuovo?L('Crea account','Create account'):L('Accedi','Sign in')}</button></form><p><button data-on="${nuovo?'accedi':'crea'}">${nuovo?L('Ho già un account','I already have an account'):L('Non ho un account','I don\'t have an account')}</button></p>${nuovo?'':`<p class="mute">${L('Password dimenticata? In questa prova chiedi a chi ti ha invitato.','Forgot your password? During this trial, ask the person who invited you.')}</p>`}`);
   $('onf').onsubmit=async e=>{
     e.preventDefault();const b=$('onf').querySelector('.oro'),email=$('on_e').value.trim(),password=$('on_p').value,m=$('on_m');b.disabled=true;m.textContent='';
@@ -232,7 +245,7 @@ function account(nuovo){
       const j=await http('/auth/v1/token?grant_type=password',{email,password}),v=meta();
       setMeta(v.uid===j.user.id?{sess:sessione(j)}:{sess:sessione(j),uid:j.user.id,ultimo:v.uid,rev:undefined,sig:undefined,vsig:undefined,scelto:undefined});
       if(nuovo)localStorage.removeItem(KI);
-      fermo=null;st=null;amici_.clear();add.close();await giro();
+      fermo=null;st=null;amici_.clear();pubblici_.clear();tPub=0;add.close();await giro();
       if(st){db.nick=st.io.nick;save()}
       if(!nuovo&&invito())await chiedi_(invito());
       menu(cur,true);if(nuovo&&!fermo)benvenuto();else if(!fermo)avviso_(L('Accesso fatto.','Signed in.'));
@@ -253,7 +266,7 @@ function mioAccount(){
     (capo?voceOn('numeri',L('Numeri dell\'app','App numbers'),ico.griglia,L('Quanti account, quanti attivi, quanto spazio. Li vedi solo tu.','Accounts, active players, space used. Only you see this.')):'')+
     (fermo?voceOn('scegli',L('Scegli la collezione da tenere','Choose the collection to keep'),ico.scatola):'')+
     voceOn('qr',L('Il mio QR','My QR code'),ico.qr,L('Fallo inquadrare a un amico','Let a friend scan it'))+voceOn('amici',L('Amici','Friends'),ico.persone,contaAmici())+
-    voceOn('vis',L('Cosa vedono gli amici','What friends can see'),ico.occhio)+voceOn('nick',L('Cambia nickname','Change nickname'),ico.stella)+
+    voceOn('imp',L('Impostazioni e privacy','Settings and privacy'),ico.ingranaggio)+voceOn('nick',L('Cambia nickname','Change nickname'),ico.stella)+
     voceOn('esci',L('Esci dall\'account','Sign out'),ico.annulla,L('Le carte restano su questo dispositivo','Your cards stay on this device'))+
     `<p><button data-on="elimina" class="no">${L('Elimina account','Delete account')}</button></p>`);
 }
@@ -330,12 +343,13 @@ const cartaRiga=(x,destra='',nota='')=>`<div class="dk"><img src="${foto(x.id)}"
 const cerco=x=>mioProfilo().wish.some(w=>vuole(w,x));
 let filtroA='';
 function paginaAmico(id,tab='offre'){
-  const a=amici_.get(id);if(!a)return mostraAmici();
+  const a=chi(id);if(!a)return mostraAmici();
+  const attesa=st.amici.some(x=>x.id===id);
   const w=mioProfilo().wish,mie=mioProfilo().binder;
   const l=(tab==='offre'?a.binder.map(x=>({...x,ok:w.some(y=>vuole(y,x))})):a.wish.map(x=>({...x,ok:mie.some(y=>vuole(x,y))}))).sort((x,y)=>y.ok-x.ok||y.eur-x.eur);
-  apri(`<div class="prof">${faccia(a.nick)}<h2 style="margin:0">${esc(a.nick)}</h2></div><div class="duebtn"><button class="oro" data-on="nuova" data-id="${id}">${L('Proponi uno scambio','Propose a trade')}</button></div><div class="tabs" style="margin-top:12px"><button class="chip ${tab==='offre'?'on':''}" data-on="amico" data-id="${id}">${L('Offre','Offers')} (${a.binder.reduce((t,x)=>t+x.q,0)})</button><button class="chip ${tab==='offre'?'':'on'}" data-on="amicow" data-id="${id}">${L('Cerca','Wants')} (${a.wish.length})</button></div>`+
+  apri(`<div class="prof">${faccia(a.nick)}<h2 style="margin:0">${esc(a.nick)}</h2></div><div class="duebtn">${a.amico?`<button class="oro" data-on="nuova" data-id="${id}">${L('Proponi uno scambio','Propose a trade')}</button>`:`<button class="oro" data-on="chiedia" data-id="${id}" ${attesa?'disabled':''}>${attesa?L('Richiesta in attesa','Request pending'):L('Chiedi l\'amicizia per scambiare','Ask to be friends to trade')}</button>`}</div><div class="tabs" style="margin-top:12px"><button class="chip ${tab==='offre'?'on':''}" data-on="amico" data-id="${id}">${L('Offre','Offers')} (${a.binder.reduce((t,x)=>t+x.q,0)})</button><button class="chip ${tab==='offre'?'':'on'}" data-on="amicow" data-id="${id}">${L('Cerca','Wants')} (${a.wish.length})</button></div>`+
     (tab==='offre'?a.mazzi.map(m=>`<div class="dk"><span><b>${L('Mazzo','Deck')}: ${esc(m.nome)}</b><span class="mute">${m.n} ${L('carte','cards')} · ${L(...MKT[m.av])}</span></span><span class="dkp">${fv(m.pz)}</span></div>`).join(''):'')+
-    `<input id="onq" placeholder="${L('Filtra per nome','Filter by name')}" style="width:100%"><div id="onl"></div><p><button data-on="togli" data-id="${id}" class="no">${L('Togli dagli amici','Remove friend')}</button></p>`);
+    `<input id="onq" placeholder="${L('Filtra per nome','Filter by name')}" style="width:100%"><div id="onl"></div>${a.amico?`<p><button data-on="togli" data-id="${id}" class="no">${L('Togli dagli amici','Remove friend')}</button></p>`:''}`);
   const disegna_=()=>{const q=norm($('onq').value),v=l.filter(x=>norm(x.name).includes(q));$('onl').innerHTML=v.slice(0,100).map(x=>cartaRiga(x,`<span class="dkp">${x.q>1?x.q+'× ':''}${x.eur?fv(x.eur):''}</span>`,(tab==='offre'?L(...MKT[x.av]):x.any?L('qualsiasi edizione','any printing'):L('questa edizione','this printing'))+(x.ok?` · <b class="cer">★ ${tab==='offre'?L('la cerchi','you want it'):L('ce l\'hai','you have it')}</b>`:''))).join('')+(v.length>100?`<p class="mute">${L(`Altre ${v.length-100}: filtra per nome.`,`${v.length-100} more: filter by name.`)}</p>`:'')||`<p class="mute">${L('Nessuna carta.','No cards.')}</p>`};
   $('onq').oninput=disegna_;disegna_();
 }
@@ -445,9 +459,12 @@ const AZ={
   tengo:()=>{const f=fermo;fermo=null;add.close();f.altro?setMeta({scelto:1}):setMeta({rev:f.rev,sig:''});giro()},
   vuoto:()=>{fermo=null;copia();db={places:{},cards:{},rate:db.rate,rates:db.rates,lang:db.lang,val:db.val,nick:st.io.nick};setMeta({scelto:1});add.close();save();menu('');giro()},
   numeri,
+  vb:d=>{db.visBase=d.v;save();const y=add.scrollTop;menuHome();add.scrollTop=y;avviso_(d.v==='Pubblica'?L('Ora le vede chiunque abbia un account.','Now anyone with an account can see them.'):d.v==='Amici'?L('Ora le vedono solo gli amici.','Now only friends can see them.'):L('Ora le vedi solo tu.','Now only you can see them.'))},
+  imp:()=>menuHome(),
+  chiedia:async d=>{try{const r=await rpc('chiedi_amicizia_a',{p_id:d.id});avviso_(r.stato==='amici'?L(`Tu e ${r.nick} siete amici.`,`You and ${r.nick} are friends.`):L(`Richiesta mandata a ${r.nick}.`,`Request sent to ${r.nick}.`));await giro();paginaAmico(d.id)}catch(e){avviso_(spiega(e))}},
   nick:async()=>{const n=prompt(L('Il tuo nickname','Your nickname'),st?.io.nick||'')?.trim();if(!n)return;try{await rpc('cambia_nick',{p_nick:n});db.nick=n;save();await giro();if(add.open)mioAccount()}catch(e){avviso_(e.codice in MESS?spiega(e):spiega({codice:'NICK'}))}},
-  esci:async()=>{if(!confirm(L('Uscire dall\'account?','Sign out?')))return;await giro();const s=meta().sess;setMeta({sess:null});st=null;fermo=null;amici_.clear();if(s)http('/auth/v1/logout?scope=local',{},s.a).catch(()=>{});add.close();menu(cur,true)},
-  elimina:async()=>{if(!confirm(L('Eliminare l\'account? Spariscono dal server la collezione, gli amici e le proposte. Le carte restano su questo dispositivo.','Delete your account? Your collection, friends and offers are removed from the server. Your cards stay on this device.'))||!confirm(L('Sei sicuro? Non si può annullare.','Are you sure? This cannot be undone.')))return;try{await rpc('elimina_account');localStorage.removeItem(KM);st=null;fermo=null;amici_.clear();add.close();menu('')}catch(e){avviso_(spiega(e))}},
+  esci:async()=>{if(!confirm(L('Uscire dall\'account?','Sign out?')))return;await giro();const s=meta().sess;setMeta({sess:null});st=null;fermo=null;amici_.clear();pubblici_.clear();tPub=0;if(s)http('/auth/v1/logout?scope=local',{},s.a).catch(()=>{});add.close();menu(cur,true)},
+  elimina:async()=>{if(!confirm(L('Eliminare l\'account? Spariscono dal server la collezione, gli amici e le proposte. Le carte restano su questo dispositivo.','Delete your account? Your collection, friends and offers are removed from the server. Your cards stay on this device.'))||!confirm(L('Sei sicuro? Non si può annullare.','Are you sure? This cannot be undone.')))return;try{await rpc('elimina_account');localStorage.removeItem(KM);st=null;fermo=null;amici_.clear();pubblici_.clear();tPub=0;add.close();menu('')}catch(e){avviso_(spiega(e))}},
   manda:async()=>{const t=L('Scambiamo le carte su Cyclonic Trade:','Let\'s trade cards on Cyclonic Trade:');try{if(navigator.share)await navigator.share({title:'Cyclonic Trade',text:t,url:link()});else{await navigator.clipboard.writeText(link());avviso_(L('Link copiato.','Link copied.'))}}catch(e){if(e.name!=='AbortError')prompt('Link',link())}},
   ncod:async()=>{if(!confirm(L('Cambiare codice? Il vecchio QR non funzionerà più.','Change your code? The old QR will stop working.')))return;try{st.io.codice=await rpc('cambia_codice');mostraQR()}catch(e){avviso_(spiega(e))}},
   si:async d=>{try{await rpc('accetta_amico',{p_id:d.id});await giro()}catch(e){avviso_(spiega(e));giro()}},
@@ -466,11 +483,19 @@ document.addEventListener('click',e=>{
 
 // ---------- pezzi usati da index.html ----------
 window.ON={
+  entraMarket(){if(st&&!inCorso&&Date.now()-tPub>60000)setTimeout(giro)},
+  pubbliciHtml:()=>pubblici_.size?`<div class="sez"><h2>${L('Giocatori pubblici','Public players')}</h2></div>`+[...pubblici_.values()].map(a=>`<button class="row" data-on="amico" data-id="${a.id}">${faccia(a.nick)}<span><b>${esc(a.nick)}</b><span class="mute">${a.binder.reduce((t,x)=>t+x.q,0)} ${L('carte offerte','cards offered')} · ${a.wish.length} ${L('cercate','wanted')}</span></span>›</button>`).join(''):'',
+  privacyHtml(){
+    if(!dentro())return'';const v=db.visBase||'Amici';
+    const o=(k,n,t)=>`<button class="row" data-on="vb" data-v="${k}" aria-pressed="${v===k}"><i>${v===k?ico.spunta:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>'}</i><span><b>${n}</b><span class="mute">${t}</span></span></button>`;
+    return `<h3>${L('Chi vede le carte che offro e la Wish List','Who sees the cards I offer and my Wish List')}</h3>`+o('Pubblica',L('Pubblica','Public'),L('Chiunque abbia un account','Anyone with an account'))+o('Amici',L('Solo amici','Friends only'),L('Solo chi hai accettato','Only people you accepted'))+o('Privata',L('Privata','Private'),L('Solo tu. Gli Smart Match degli amici non ti trovano','Only you. Friends\' Smart Matches will not find you'))+
+      `<p class="mute">${L('Il resto della collezione non lo vede mai nessuno.','Nobody ever sees the rest of your collection.')}</p>`+voceOn('vis',L('Scegli cartella per cartella','Choose folder by folder'),ico.cartella);
+  },
   salvato,daFare,offerte,amiciHtml,visDi,
   get dentro(){return dentro()},
   giocatori:()=>[...amici_.values()],
   chiHa:c=>[...amici_.values()].filter(a=>a.binder.some(x=>vuole(c,x))).map(a=>a.nick),
-  esplora(q){const w=mioProfilo().wish;return[...amici_.values()].flatMap(a=>a.binder.map(x=>({...x,a,ok:w.some(y=>vuole(y,x))}))).filter(x=>norm(x.name).includes(norm(q))).sort((x,y)=>y.ok-x.ok||y.eur-x.eur).slice(0,100).map(x=>`<button class="esp" data-on="amico" data-id="${x.a.id}">${cartaRiga(x,`<span class="dkp">${x.q>1?x.q+'× ':''}${x.eur?fv(x.eur):''}</span>`,`<b>${esc(x.a.nick)}</b> · ${L(...MKT[x.av])}`+(x.ok?` · <b class="cer">★ ${L('la cerchi','you want it')}</b>`:''))}</button>`).join('')||`<p class="mute">${L('Nessuna carta trovata tra i tuoi amici.','No cards found among your friends.')}</p>`},
+  esplora(q){const w=mioProfilo().wish;return[...amici_.values(),...pubblici_.values()].flatMap(a=>a.binder.map(x=>({...x,a,ok:w.some(y=>vuole(y,x))}))).filter(x=>norm(x.name).includes(norm(q))).sort((x,y)=>y.ok-x.ok||y.eur-x.eur).slice(0,100).map(x=>`<button class="esp" data-on="amico" data-id="${x.a.id}">${cartaRiga(x,`<span class="dkp">${x.q>1?x.q+'× ':''}${x.eur?fv(x.eur):''}</span>`,`<b>${esc(x.a.nick)}</b>${x.a.amico?'':' ('+L('pubblico','public')+')'} · ${L(...MKT[x.av])}`+(x.ok?` · <b class="cer">★ ${L('la cerchi','you want it')}</b>`:''))}</button>`).join('')||`<p class="mute">${L('Nessuna carta trovata.','No cards found.')}</p>`},
   striscia(){
     if(!dentro())return `<button class="row" data-on="account"><i>${ico.persone}</i><span><b>${invito()?L('Accetta l\'invito','Accept the invite'):L('Scambia con gli amici','Trade with friends')}</b><span class="mute">${L('Crea l\'account o accedi','Create an account or sign in')}</span></span>›</button>`;
     const f=daFare(),n=amici_.size;
