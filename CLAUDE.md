@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 27"). Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 28"). Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -64,6 +64,7 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 - Proposte: `proposta` (accetta, rifiuta, controproposta a turno) -> `accettata` -> ognuno conferma "Scambio fatto" -> `conclusa`. Solo allora ogni app aggiorna la propria collezione con `applicaScambio`, una volta sola (`db.onf` = scambi già applicati, `db.ondest` = cartella scelta alla conferma; la voce in `db.trades` ha `on` = id e `soldi` = euro in più pagati da me).
 - Progetto Supabase: `cyclonic-trade` (eu-central-1, piano gratuito: va in pausa dopo 7 giorni senza uso).
 - Provato con utenti finti nel browser simulato, con Postgres locale e poi sul server vero (registrazione, amicizia, proposta, doppia conferma, eliminazione account). Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
+- Numeri dell'app (versione 28, `supabase/02-numeri.sql`): menu > account > "Numeri dell'app", solo per chi ha `privato.profili.admin` (Riccardo). Solo conteggi; `numeri()` controlla sul server. Limiti del piano gratuito in `LIMITI`.
 - Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
 
 ## Lingua
