@@ -378,6 +378,7 @@ body.spec .cerbar{display:none}
 .pm{display:flex;align-items:center;gap:4px;flex:none!important}.pm button{width:44px;height:44px;padding:0;font-size:22px}.pm b{min-width:22px;text-align:center}
 .bzl{max-height:44vh;overflow-y:auto}.bzs{position:sticky;bottom:-16px;background:#121215;border-top:1px solid #e5b85c38;padding:8px 0 12px}.bzs p{margin:6px 0}
 .esp{display:block;width:100%;text-align:left;padding:0 10px;border:0;background:none;border-radius:0}
+.usoL{height:8px;border-radius:4px;background:#242429;overflow:hidden}.usoL i{display:block;height:100%;border-radius:4px;background:#e5b85c}.stat4.tre3{grid-template-columns:repeat(3,1fr)}
 .row .avatar{flex:none}.dk>.dkp{flex:none}.dk .mute b{display:inline;font-size:inherit}.prof .mute{display:block}
 </style>
 </head>
@@ -410,7 +411,7 @@ body.spec .cerbar{display:none}
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e5b85c">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e5b85c">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 27</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 28</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -2279,6 +2280,6 @@ fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+Object.keys(VALU
     db.rate=d.rates.DKK;db.rates={...db.rates,...d.rates};$('cambio').value=db.rate;save();draw();
   }).catch(()=>{});
 </script>
-<script src="online.js?v=27"></script>
+<script src="online.js?v=28"></script>
 </body>
 </html>

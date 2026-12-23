@@ -187,7 +187,7 @@ function giro(){
     let cambia=false;
     try{
       const chi=meta().uid,prima=st,s=await rpc('stato');if(meta().uid!==chi)return;
-      cambia=JSON.stringify(s)!==JSON.stringify(prima)||!!errore;st=s;errore='';novita(prima);
+      cambia=JSON.stringify(s)!==JSON.stringify(prima)||!!errore;st=s;errore='';novita(prima);controllaCapo().catch(()=>{});
       await sincronizza();
       if(await vetrine())cambia=true;
       if(!fermo){await applica();await pubblica()}
@@ -250,6 +250,7 @@ const voceOn=(id,n,i,s='',x='')=>`<button class="row" data-on="${id}" ${x}><i>${
 const statoSync=()=>fermo?L('Scegli quale collezione tenere','Choose which collection to keep'):errore==='RETE'?L('Senza connessione: le modifiche partono appena torna','Offline: changes will be sent when you are back'):errore?L('Il server non risponde, riprovo da solo','The server is not responding, retrying'):st?.dati?L('Collezione salvata online','Collection saved online'):L('Collegamento in corso…','Connecting…');
 function mioAccount(){
   apri(`<div data-vivo="account"></div><h2>${esc(st?.io.nick||db.nick||'Account')}</h2><p class="mute">${statoSync()}</p>`+
+    (capo?voceOn('numeri',L('Numeri dell\'app','App numbers'),ico.griglia,L('Quanti account, quanti attivi, quanto spazio. Li vedi solo tu.','Accounts, active players, space used. Only you see this.')):'')+
     (fermo?voceOn('scegli',L('Scegli la collezione da tenere','Choose the collection to keep'),ico.scatola):'')+
     voceOn('qr',L('Il mio QR','My QR code'),ico.qr,L('Fallo inquadrare a un amico','Let a friend scan it'))+voceOn('amici',L('Amici','Friends'),ico.persone,contaAmici())+
     voceOn('vis',L('Cosa vedono gli amici','What friends can see'),ico.occhio)+voceOn('nick',L('Cambia nickname','Change nickname'),ico.stella)+
@@ -257,6 +258,23 @@ function mioAccount(){
     `<p><button data-on="elimina" class="no">${L('Elimina account','Delete account')}</button></p>`);
 }
 const contaAmici=()=>{const n=amici_.size,r=daFare().amici;return `${n} ${n===1?L('amico','friend'):L('amici','friends')}${r?' · '+r+' '+(r===1?L('richiesta da accettare','request to accept'):L('richieste da accettare','requests to accept')):''}`};
+
+// ---------- numeri per il creatore dell'app (il server risponde solo a lui) ----------
+let capo=false,capoDi='';
+async function controllaCapo(){if(capoDi===uid())return;const u=uid();capo=await rpc('sono_admin')===true;capoDi=u}
+// limiti del piano gratuito di Supabase (supabase.com/pricing, controllati a dicembre 2026)
+const LIMITI={account:50000,byte:500*1024*1024};
+async function numeri(){
+  let n;try{n=await rpc('numeri')}catch(e){return avviso_(spiega(e))}
+  const c=x=>num(x).toLocaleString(EN?'en-GB':'it-IT'),mb=x=>(num(x)/1048576).toLocaleString(EN?'en-GB':'it-IT',{maximumFractionDigits:0}),
+    q=(v,t)=>`<div><b>${c(v)}</b>${t}</div>`,
+    uso=(t,v,max,testo)=>{const pc=Math.min(100,num(v)/max*100);return `<p style="margin:14px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b>${testo}</b></p><div class="usoL" role="img" aria-label="${pc.toFixed(1)}%"><i style="width:${Math.max(1,pc)}%${pc>=70?';background:#F0A84B':''}"></i></div>`},
+    peggio=Math.max(num(n.attivi30)/LIMITI.account,num(n.byte)/LIMITI.byte)*100;
+  apri(`<h2>${L('Numeri dell\'app','App numbers')}</h2><h3>Account</h3><div class="stat4 tre3">${q(n.account,L('in totale','in total'))}${q(n.nuovi7,L('nuovi in 7 giorni','new in 7 days'))}${q(n.nuovi30,L('nuovi in 30 giorni','new in 30 days'))}${q(n.attivi1,L('attivi oggi','active today'))}${q(n.attivi7,L('attivi in 7 giorni','active in 7 days'))}${q(n.attivi30,L('attivi in 30 giorni','active in 30 days'))}</div>`+
+    `<h3>${L('Uso','Usage')}</h3><div class="stat4">${q(n.amicizie,L('amicizie','friendships'))}${q(n.aperti,L('scambi aperti','open trades'))}${q(n.conclusi,L('scambi conclusi','trades done'))}${q(n.carte,L('carte','cards'))}</div>`+
+    `<h3>${L('Piano gratuito del server','Free server plan')}</h3>${uso(L('Spazio','Space'),n.byte,LIMITI.byte,mb(n.byte)+' / 500 MB')}${uso(L('Account attivi in 30 giorni','Accounts active in 30 days'),n.attivi30,LIMITI.account,c(n.attivi30)+' / '+c(LIMITI.account))}`+
+    `<p class="${peggio>=70?'err':'mute'}">${peggio>=70?L('Ti stai avvicinando al limite: è il momento di passare al piano Pro (da 25 dollari al mese).','You are getting close to the limit: time to move to the Pro plan (from 25 dollars a month).'):L('Spazio e account sono ben sotto i limiti. Dal 70% qui compare un avviso.','Space and accounts are well below the limits. A warning shows here from 70%.')}</p><p class="mute">${L('Il traffico (5 GB al mese) si vede solo su','Traffic (5 GB a month) is only shown on')} <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener" style="color:#e5b85c">Supabase</a>.</p>`);
+}
 
 // ---------- QR e amicizie ----------
 const link=()=>BASE+'?amico='+st.io.codice;
@@ -426,6 +444,7 @@ const AZ={
   online:()=>{const f=fermo;fermo=null;add.close();adotta(f.o,f.rev);giro()},
   tengo:()=>{const f=fermo;fermo=null;add.close();f.altro?setMeta({scelto:1}):setMeta({rev:f.rev,sig:''});giro()},
   vuoto:()=>{fermo=null;copia();db={places:{},cards:{},rate:db.rate,rates:db.rates,lang:db.lang,val:db.val,nick:st.io.nick};setMeta({scelto:1});add.close();save();menu('');giro()},
+  numeri,
   nick:async()=>{const n=prompt(L('Il tuo nickname','Your nickname'),st?.io.nick||'')?.trim();if(!n)return;try{await rpc('cambia_nick',{p_nick:n});db.nick=n;save();await giro();if(add.open)mioAccount()}catch(e){avviso_(e.codice in MESS?spiega(e):spiega({codice:'NICK'}))}},
   esci:async()=>{if(!confirm(L('Uscire dall\'account?','Sign out?')))return;await giro();const s=meta().sess;setMeta({sess:null});st=null;fermo=null;amici_.clear();if(s)http('/auth/v1/logout?scope=local',{},s.a).catch(()=>{});add.close();menu(cur,true)},
   elimina:async()=>{if(!confirm(L('Eliminare l\'account? Spariscono dal server la collezione, gli amici e le proposte. Le carte restano su questo dispositivo.','Delete your account? Your collection, friends and offers are removed from the server. Your cards stay on this device.'))||!confirm(L('Sei sicuro? Non si può annullare.','Are you sure? This cannot be undone.')))return;try{await rpc('elimina_account');localStorage.removeItem(KM);st=null;fermo=null;amici_.clear();add.close();menu('')}catch(e){avviso_(spiega(e))}},
