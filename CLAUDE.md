@@ -18,7 +18,7 @@ Cyclonic Trade è una web app per collezionisti di Magic: The Gathering, pensata
 - Non è un programmatore. Scrivi in italiano, spiega in modo semplice e dai passaggi verificabili.
 - Prima di ogni modifica verifica cosa esiste già. Se una funzione c'è e funziona, non toccarla. Intervieni solo su ciò che manca o è difettoso.
 - Vuole accumulare più modifiche e farle insieme. Quando dice di non applicare ancora una modifica, annotala e aspetta.
-- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 32"). Serve a lui per capire se sta guardando la versione nuova.
+- Ogni rilascio deve aumentare il numero di versione scritto in fondo alla pagina (elemento `#ver`, ora "versione 33") e lo stesso numero in `versione.json` e in `?v=` di `online.js` e `aggiorna.js`. Serve a lui per capire se sta guardando la versione nuova.
 - Non perdere i suoi dati: ogni operazione che rimuove o sposta carte chiama `copia()` (salva in `localStorage` la chiave `grimorio_prima`, usata da "Annulla ultima rimozione"). Le eliminazioni chiedono doppia conferma.
 - Non dire che una funzione "funziona" se non l'hai provata. Dichiara cosa hai verificato e cosa no.
 
@@ -71,6 +71,10 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 - Numeri dell'app (versione 28, `supabase/02-numeri.sql`): menu > account > "Numeri dell'app", solo per chi ha `privato.profili.admin` (Riccardo). Solo conteggi; `numeri()` controlla sul server. Limiti del piano gratuito in `LIMITI`.
 - Avviso al creatore (versione 32, richiesta dell'utente): `controllaNumeri` ogni ora ad app aperta, riga arancione nella Home e avviso a 300, 400 e poi ogni 100 account, o con lo spazio oltre il 70%; sparisce quando apre "Numeri dell'app" (`meta().visti`, per dispositivo).
 - Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
+
+## Aggiornamento automatico (versione 33)
+
+`aggiorna.js` confronta `versione.json` con `#ver` all'apertura, al ritorno in primo piano, ogni 10 minuti e trascinando verso il basso. Se c'è una versione nuova ricarica la pagina, ma solo se nessuno sta facendo qualcosa (`occupato`), e torna alla pagina di prima. **A ogni rilascio aumentare anche `versione.json`**: se si dimentica, i dispositivi non si aggiornano da soli.
 
 ## Lingua
 

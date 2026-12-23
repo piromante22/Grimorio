@@ -1043,3 +1043,7 @@ Nota conclusiva: queste richieste non autorizzano a modificare indiscriminatamen
 > Ah sì, voglio che ci sia il simbolino del QR code nella home page, sopra, nella home page lì dove ci sono già i simbolini, ne aggiungiamo un altro lì sulla sinistra col QR code, che è così semplice, perché trovo che non sia facile da trovare. E poi ne metterei un altro nel market. Inoltre c'è una sezione che secondo me si potrebbe, cioè non lo so, una sezione i miei amici nel market, così vedi che, non lo so, magari vuoi cercare un amico perché sai che lo andrai a vedere e da quella sezione li riesci a trovare facilmente.
 
 > Inoltre, i bottoni del mio QR code Friends non mi piacciono dove li hai messi. Io non li voglio lì, li vorrei sotto il titolo Cyclonic Trade, incolonnati e che mantengano l'aspetto del sito con gli stessi colori che si incastrino bene.
+
+> Facciamo in modo che tu mi avvisi [...] se i limiti superano, che ne so, i 300, i 400, che così dopo capiamo che è il caso di iniziare a modificare alcune cose per mantenere la sicurezza del servizio gratuito e tutto. Da dov'è che io riesco a visualizzare il numero di, di account?
+
+> Io dall'app che ho scaricato sul tablet vedo ancora il QR code nello stesso posto. Come si fa a far fare gli aggiornamenti all'app? Io vorrei che avvenisse in maniera abbastanza automatica, cioè o con lo scroll verso il basso, oppure se uno spegne e riaccende l'app viene aggiornata automaticamente.

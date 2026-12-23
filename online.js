@@ -522,7 +522,7 @@ window.ON={
     return `<h3>${L('Chi vede le carte che offro e la Wish List','Who sees the cards I offer and my Wish List')}</h3>`+(pubOk()?o('Pubblica',L('Pubblica','Public'),L('Chiunque abbia un account','Anyone with an account')):`<button class="row" disabled><i>${ico.persone}</i><span><b>${L('Pubblica','Public')}</b><span class="mute">${L('In arrivo','Coming soon')}</span></span></button>`)+o('Amici',L('Solo amici','Friends only'),L('Solo chi hai accettato','Only people you accepted'))+o('Privata',L('Privata','Private'),L('Solo tu. Gli Smart Match degli amici non ti trovano','Only you. Friends\' Smart Matches will not find you'))+
       `<p class="mute">${L('Il resto della collezione non lo vede mai nessuno.','Nobody ever sees the rest of your collection.')}</p>`+voceOn('vis',L('Scegli cartella per cartella','Choose folder by folder'),ico.cartella);
   },
-  salvato,daFare,offerte,visDi,
+  salvato,daFare,offerte,visDi,avviso:avviso_,occupato:()=>inCorso,aggiorna:()=>giro(),
   get dentro(){return dentro()},
   giocatori:()=>[...amici_.values()],
   chiHa:c=>[...amici_.values()].filter(a=>a.binder.some(x=>vuole(c,x))).map(a=>a.nick),
