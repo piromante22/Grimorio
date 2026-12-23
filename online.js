@@ -207,7 +207,7 @@ function giro(){
     let cambia=false;
     try{
       const chi=meta().uid,prima=st,s=await rpc('stato');if(meta().uid!==chi)return;
-      cambia=JSON.stringify(s)!==JSON.stringify(prima)||!!errore;st=s;errore='';novita(prima);controllaCapo().catch(()=>{});
+      cambia=JSON.stringify(s)!==JSON.stringify(prima)||!!errore;st=s;errore='';novita(prima);controllaCapo().then(controllaNumeri).catch(()=>{});
       await sincronizza();
       if(await vetrine())cambia=true;
       if(!fermo){await applica();await pubblica()}
@@ -283,16 +283,27 @@ const contaAmici=()=>{const n=amici_.size,r=daFare().amici;return `${n} ${n===1?
 // ---------- numeri per il creatore dell'app (il server risponde solo a lui) ----------
 let capo=false,capoDi='';
 async function controllaCapo(){if(capoDi===uid())return;const u=uid();capo=await rpc('sono_admin')===true;capoDi=u}
+// avviso al creatore: a 300, 400 e poi ogni 100 account, oppure quando lo spazio passa il 70%. Controllo ogni ora ad app aperta
+const SOGLIA=300;let tNum=0,quanti=null;
+const sogliaDi=n=>n>=SOGLIA?Math.floor(n/100)*100:0;
+const allarme=()=>{if(!capo||!quanti)return null;const s=sogliaDi(num(quanti.account)),pieno=num(quanti.byte)>=LIMITI.byte*.7,v=meta().visti||{};return s>num(v.s)?{s}:pieno&&!v.pieno?{pieno}:null};
+async function controllaNumeri(){
+  if(!capo||Date.now()-tNum<3600000)return;tNum=Date.now();
+  const prima=JSON.stringify(allarme());quanti=await rpc('numeri');
+  const a=allarme();if(a&&JSON.stringify(a)!==prima){ridisegna();avviso_(testoAllarme(a))}
+}
+const testoAllarme=a=>a.s?L(`Hai superato ${a.s} account: sono ${num(quanti.account)}.`,`You passed ${a.s} accounts: now ${num(quanti.account)}.`):L('Lo spazio gratuito del server è oltre il 70%.','The free server space is over 70% full.');
 // limiti del piano gratuito di Supabase (supabase.com/pricing, controllati a dicembre 2026)
 const LIMITI={account:50000,byte:500*1024*1024};
 async function numeri(){
   let n;try{n=await rpc('numeri')}catch(e){return avviso_(spiega(e))}
+  quanti=n;const al=allarme();if(al){setMeta({visti:{s:sogliaDi(num(n.account)),pieno:num(n.byte)>=LIMITI.byte*.7}});ridisegna()}
   const c=x=>num(x).toLocaleString(EN?'en-GB':'it-IT'),mb=x=>(num(x)/1048576).toLocaleString(EN?'en-GB':'it-IT',{maximumFractionDigits:0}),
     q=(v,t)=>`<div><b>${c(v)}</b>${t}</div>`,
     uso=(t,v,max,testo)=>{const pc=Math.min(100,num(v)/max*100);return `<p style="margin:14px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b>${testo}</b></p><div class="usoL" role="img" aria-label="${pc.toFixed(1)}%"><i style="width:${Math.max(1,pc)}%${pc>=70?';background:#F0A84B':''}"></i></div>`},
     peggio=Math.max(num(n.attivi30)/LIMITI.account,num(n.byte)/LIMITI.byte)*100;
   apri(`<h2>${L('Numeri dell\'app','App numbers')}</h2><h3>Account</h3><div class="stat4 tre3">${q(n.account,L('in totale','in total'))}${q(n.nuovi7,L('nuovi in 7 giorni','new in 7 days'))}${q(n.nuovi30,L('nuovi in 30 giorni','new in 30 days'))}${q(n.attivi1,L('attivi oggi','active today'))}${q(n.attivi7,L('attivi in 7 giorni','active in 7 days'))}${q(n.attivi30,L('attivi in 30 giorni','active in 30 days'))}</div>`+
-    `<h3>${L('Uso','Usage')}</h3><div class="stat4">${q(n.amicizie,L('amicizie','friendships'))}${q(n.aperti,L('scambi aperti','open trades'))}${q(n.conclusi,L('scambi conclusi','trades done'))}${q(n.carte,L('carte','cards'))}</div>`+
+    `<p class="${num(n.account)>=SOGLIA?'err':'mute'}">${num(n.account)>=SOGLIA?L('È il momento di decidere insieme cosa cambiare prima di crescere ancora.','Time to decide together what to change before growing further.'):L(`Ti avviso a ${SOGLIA} account, a ${SOGLIA+100} e poi ogni 100.`,`You get a warning at ${SOGLIA} accounts, at ${SOGLIA+100}, then every 100.`)}</p><h3>${L('Uso','Usage')}</h3><div class="stat4">${q(n.amicizie,L('amicizie','friendships'))}${q(n.aperti,L('scambi aperti','open trades'))}${q(n.conclusi,L('scambi conclusi','trades done'))}${q(n.carte,L('carte','cards'))}</div>`+
     `<h3>${L('Piano gratuito del server','Free server plan')}</h3>${uso(L('Spazio','Space'),n.byte,LIMITI.byte,mb(n.byte)+' / 500 MB')}${uso(L('Account attivi in 30 giorni','Accounts active in 30 days'),n.attivi30,LIMITI.account,c(n.attivi30)+' / '+c(LIMITI.account))}`+
     `<p class="${peggio>=70?'err':'mute'}">${peggio>=70?L('Ti stai avvicinando al limite: è il momento di passare al piano Pro (da 25 dollari al mese).','You are getting close to the limit: time to move to the Pro plan (from 25 dollars a month).'):L('Spazio e account sono ben sotto i limiti. Dal 70% qui compare un avviso.','Space and accounts are well below the limits. A warning shows here from 70%.')}</p><p class="mute">${L('Il traffico (5 GB al mese) si vede solo su','Traffic (5 GB a month) is only shown on')} <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener" style="color:#e5b85c">Supabase</a>.</p>`);
 }
@@ -472,6 +483,7 @@ const AZ={
   numeri,
   vb:d=>{db.visBase=d.v;save();const y=add.scrollTop;menuHome();add.scrollTop=y;avviso_(d.v==='Pubblica'?L('Ora le vede chiunque abbia un account.','Now anyone with an account can see them.'):d.v==='Amici'?L('Ora le vedono solo gli amici.','Now only friends can see them.'):L('Ora le vedi solo tu.','Now only you can see them.'))},
   imp:()=>menuHome(),
+  amicim:()=>{if(!dentro())return account();mtab='friends';menu('%')},
   chiedia:async d=>{try{const r=await rpc('chiedi_amicizia_a',{p_id:d.id});avviso_(r.stato==='amici'?L(`Tu e ${r.nick} siete amici.`,`You and ${r.nick} are friends.`):L(`Richiesta mandata a ${r.nick}.`,`Request sent to ${r.nick}.`));await giro();paginaAmico(d.id)}catch(e){avviso_(spiega(e))}},
   nick:async()=>{const n=prompt(L('Il tuo nickname','Your nickname'),st?.io.nick||'')?.trim();if(!n)return;try{await rpc('cambia_nick',{p_nick:n});db.nick=n;save();await giro();if(add.open)mioAccount()}catch(e){avviso_(e.codice in MESS?spiega(e):spiega({codice:'NICK'}))}},
   esci:async()=>{if(!confirm(L('Uscire dall\'account?','Sign out?')))return;await giro();const s=meta().sess;setMeta({sess:null});st=null;fermo=null;amici_.clear();pubblici_.clear();tPub=0;if(s)http('/auth/v1/logout?scope=local',{},s.a).catch(()=>{});add.close();menu(cur,true)},
@@ -515,10 +527,12 @@ window.ON={
   giocatori:()=>[...amici_.values()],
   chiHa:c=>[...amici_.values()].filter(a=>a.binder.some(x=>vuole(c,x))).map(a=>a.nick),
   esplora(q){const w=mioProfilo().wish;return[...amici_.values(),...pubblici_.values()].flatMap(a=>a.binder.map(x=>({...x,a,ok:w.some(y=>vuole(y,x))}))).filter(x=>norm(x.name).includes(norm(q))).sort((x,y)=>y.ok-x.ok||y.eur-x.eur).slice(0,100).map(x=>`<button class="esp" data-on="amico" data-id="${x.a.id}">${cartaRiga(x,`<span class="dkp">${x.q>1?x.q+'× ':''}${x.eur?fv(x.eur):''}</span>`,`<b>${esc(x.a.nick)}</b>${x.a.amico?'':' ('+L('pubblico','public')+')'} · ${L(...MKT[x.av])}`+(x.ok?` · <b class="cer">★ ${L('la cerchi','you want it')}</b>`:''))}</button>`).join('')||`<p class="mute">${L('Nessuna carta trovata.','No cards found.')}</p>`},
+  // Home, sotto il titolo
+  pulsantiHome(){const r=daFare().amici;return `<div class="hbt"><button data-on="qr">${ico.qr}${L('Il mio QR','My QR code')}</button><button data-on="amicim">${ico.persone}${L('Amici','Friends')}${r?`<em aria-label="${r} ${L('richieste da accettare','requests to accept')}">${r}</em>`:''}</button></div>`},
   striscia(){
     if(!dentro())return `<button class="row" data-on="account"><i>${ico.persone}</i><span><b>${invito()?L('Accetta l\'invito','Accept the invite'):L('Scambia con gli amici','Trade with friends')}</b><span class="mute">${L('Crea l\'account o accedi','Create an account or sign in')}</span></span>›</button>`;
-    const f=daFare(),n=amici_.size;
-    return `<button class="row" data-on="qr"><i>${ico.qr}</i><span><b>${L('Il mio QR','My QR code')}</b><span class="mute">${L('Invita un amico','Invite a friend')}</span></span>›</button><button class="row" data-on="amici"><i>${ico.persone}</i><span><b>${L('Amici','Friends')}</b><span class="mute">${contaAmici()}</span></span>›</button>`+(fermo||errore?`<button class="row" data-on="account"><i>${ico.aggiorna}</i><span><b>Account</b><span class="mute">${statoSync()}</span></span>›</button>`:'');
+    const al=allarme();
+    return (al?`<button class="row allarme" data-on="numeri"><i>${ico.griglia}</i><span><b>${testoAllarme(al)}</b><span class="mute">${L('Tocca per vedere i numeri','Tap to see the numbers')}</span></span>›</button>`:'')+(fermo||errore?`<button class="row" data-on="account"><i>${ico.aggiorna}</i><span><b>Account</b><span class="mute">${statoSync()}</span></span>›</button>`:'');
   },
   voceMenu:()=>`<h3>Account</h3>`+voceOn('account',dentro()?esc(st?.io.nick||db.nick||'Account'):L('Crea l\'account o accedi','Create an account or sign in'),ico.persone,dentro()?statoSync():L('Per scambiare con gli amici e avere le carte su più dispositivi','To trade with friends and keep your cards on several devices')),
 };

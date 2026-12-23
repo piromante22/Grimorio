@@ -268,10 +268,21 @@ dialog h2{font:600 20px 'Cinzel',Georgia,serif;color:#FFE2A0;letter-spacing:.04e
 .valtx>span:first-child{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 .valtx b{font:600 25px 'Cinzel',Georgia,serif;color:#FFE2A0;text-shadow:0 2px 10px #000;line-height:1.15}
 .valtx #cambio_t{position:static;font-size:12px;color:#A6A6AE;margin-top:2px}
-#bkp,#ref,#hqr{background:#0B0B0Db3;border:1px solid #E5B85C40;z-index:2}
-#hqr{position:absolute;top:10px;right:110px;width:42px;height:42px;padding:0;border-radius:50%}
-.hero:has(#hqr) .marchio{right:160px}@media(max-width:480px){.hero:has(#hqr) :is(#bkp,#ref,#hqr){top:5px;width:36px;height:36px;min-height:0;right:8px}.hero:has(#hqr) #ref{right:50px}.hero #hqr#hqr{right:92px}.hero:has(#hqr) .marchio{right:136px;top:8px}}@media(max-width:350px){.hero:has(#hqr) .marchio i{font-size:12px;letter-spacing:.04em}}
+#bkp,#ref{background:#0B0B0Db3;border:1px solid #E5B85C40;z-index:2}
 .hero #ref{top:10px;right:60px;bottom:auto;transform:none;width:42px;height:42px}
+/* versione 32: Il mio QR e Amici incolonnati sotto il titolo; titolo e icone stanno sopra l'illustrazione, che sfuma nel nero */
+.hbt{position:absolute;top:62px;left:16px;width:min(35cqw,170px);z-index:2;display:flex;flex-direction:column;gap:6px}
+.hbt button{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:40px;min-height:0;padding:0 10px;border:1px solid #E5B85C73;border-radius:12px;background:linear-gradient(160deg,#1f1b14e6,#121214e6);color:#FFE2A0;font:600 14px 'Inter',system-ui,sans-serif;white-space:nowrap}
+.hbt .i{width:18px;height:18px;flex:none}
+.hbt em{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#E5B85C;color:#0B0B0D;font:700 12px/20px 'Inter',system-ui,sans-serif;text-align:center}
+@media(max-width:600px){
+  .hero:has(.hbt){padding-top:30px}.hero:has(.hbt) .scena::before{background:linear-gradient(180deg,#0B0B0D 0,#0B0B0D00 30%,#0B0B0D00 70%,#0B0B0Dcc 100%)}
+  .hero:has(.hbt) .marchio{top:8px}.hero:has(.hbt) #bkp,.hero:has(.hbt) #ref{top:6px}
+  .hbt{top:54px}.hbt button{height:36px;font-size:13px;gap:7px}
+  .hero:has(.hbt) .valtx{bottom:10px;gap:1px}.hero:has(.hbt) .valtx>span:first-child{font-size:10px;letter-spacing:.03em;white-space:nowrap}
+}
+@media(max-width:400px){.hero:has(.hbt) .marchio i{font-size:14px;letter-spacing:.06em;white-space:nowrap}.hero:has(.hbt) .marchio img{height:32px}.hbt{top:46px}.hero:has(.hbt) .valtx>span:first-child{font-size:9px;letter-spacing:0}}
+@media(max-width:350px){.hero:has(.hbt) .marchio i{font-size:12px;letter-spacing:0}.hbt button{height:32px;padding:0 8px}.hero:has(.hbt) .valtx b{font-size:21px}.hero:has(.hbt) .valtx>span:first-child{display:none}}
 /* carte del Trade binder sopra quelle dipinte: immagini Scryfall intere, non tagliate né deformate */
 .scena img{position:absolute;aspect-ratio:488/680;height:auto;border-radius:4.75%/3.5%;box-shadow:0 0 0 1.5px #FFE2A0b3,0 0 14px #E5B85C80,0 6px 16px #000c;opacity:0;animation:vt .3s ease forwards;z-index:1}
 .scena img:nth-child(1){left:46.28%;top:24.17%;width:23.11%;rotate:-4deg}
@@ -352,10 +363,12 @@ body.home:not(:has(#cerca:not(:placeholder-shown))) #nav .due.grande .tile{heigh
 .strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
 .strip::-webkit-scrollbar{display:none}
 .strip:empty{display:none}
+body.home:not(:has(#cerca:not(:placeholder-shown))) .strip:empty{display:block;height:34px} /* spazio per il pulsante + */
 .strip .row{flex:none;width:auto;max-width:78%;margin:0;padding:8px 14px;gap:10px;box-shadow:none}
 .strip .row b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .row .mute{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .row>span{min-width:0}
+.strip .allarme{border:1px solid #F0A84B;max-width:100%}.strip .allarme b{white-space:normal;color:#F0A84B}
 .strip .row i .i{width:22px;height:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* versione 20: comandante in evidenza, + nel campo di ricerca */
@@ -420,7 +433,7 @@ body.spec .cerbar{display:none}
 <div id="bar"></div><div id="fab"><button id="piuF" aria-label="Aggiungi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bord" aria-label="Ordina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg></button><button id="bgr" aria-label="Raggruppa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button></div>
 <dialog id="dlg"></dialog><dialog id="tr"></dialog><dialog id="add"></dialog>
 <footer id="legale" class="mute" style="text-align:center;margin:24px 0 0;font-size:12px;line-height:1.5"><p>Dati, immagini e prezzi delle carte forniti da <a href="https://scryfall.com" target="_blank" rel="noopener" style="color:#e5b85c">Scryfall</a>. Cyclonic Trade non è prodotto né approvato da Scryfall.</p><p lang="en">Cyclonic Trade is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" style="color:#e5b85c">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>
-<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 31</p>
+<p id="ver" class="mute" style="text-align:center;margin:12px 0 100px">Cyclonic Trade · versione 32</p>
 <script>
 const $=id=>document.getElementById(id);
 let db={places:{},cards:{},rate:7.46};
@@ -578,7 +591,7 @@ function draw(){
   wlSet=null;
   const all=rows(),q=$('cerca').value;
   const mie=(cur==='Trade binder'?all.concat(fuoriTB()):all).filter(x=>!x.r.m),sum=mie.reduce((s,x)=>s+price(x.c,x.r.f)*x.r.q,0),n=mie.reduce((s,x)=>s+x.r.q,0),nd=mie.filter(x=>!price(x.c,x.r.f)).length;
-  $('tot').innerHTML=!cur?`<div class="valore hero"><button id="bkp" aria-label="${L('Impostazioni','Settings')}">${ico.ingranaggio}</button><button id="ref" aria-label="Aggiorna prezzi">${ico.aggiorna}</button>${window.ON?`<button id="hqr" data-on="qr" aria-label="${L('Il mio QR','My QR code')}">${ico.qr}</button>`:''}<div class="marchio"><img src="${LOGO}" alt=""><i>Cyclonic Trade</i></div>${vetrina()}<div class="valtx"><span>${L('Valore della collezione','Collection value')}</span><b>${fv(sum)}</b><span>${[v2(sum),n+' '+L('carte','cards')].filter(Boolean).join(' · ')}${nd?` · ${nd} ${L('senza prezzo','without price')}`:''}</span><span id="cambio_t">${vv().main}${vv().sec.length?' · '+vv().sec.join(' · '):''}</span></div></div>`:`<div class="valore mini"><button id="ref" aria-label="Aggiorna prezzi">${ico.aggiorna}</button><span>${cur.startsWith('Wish List')?L('Valore Wish List','Wish List value'):L('Valore','Value')}</span><b>${fv(sum)}</b><span>${[v2(sum),n+' '+L('carte','cards')].filter(Boolean).join(' · ')}</span></div>`;
+  $('tot').innerHTML=!cur?`<div class="valore hero"><button id="bkp" aria-label="${L('Impostazioni','Settings')}">${ico.ingranaggio}</button><button id="ref" aria-label="Aggiorna prezzi">${ico.aggiorna}</button><div class="marchio"><img src="${LOGO}" alt=""><i>Cyclonic Trade</i></div>${window.ON?ON.pulsantiHome():''}${vetrina()}<div class="valtx"><span>${L('Valore della collezione','Collection value')}</span><b>${fv(sum)}</b><span>${[v2(sum),n+' '+L('carte','cards')].filter(Boolean).join(' · ')}${nd?` · ${nd} ${L('senza prezzo','without price')}`:''}</span><span id="cambio_t">${vv().main}${vv().sec.length?' · '+vv().sec.join(' · '):''}</span></div></div>`:`<div class="valore mini"><button id="ref" aria-label="Aggiorna prezzi">${ico.aggiorna}</button><span>${cur.startsWith('Wish List')?L('Valore Wish List','Wish List value'):L('Valore','Value')}</span><b>${fv(sum)}</b><span>${[v2(sum),n+' '+L('carte','cards')].filter(Boolean).join(' · ')}</span></div>`;
   const attivi=Object.values(F).some(v=>v&&v.length),groups={},blocchi={},gr=$('gruppo').value;
   all.filter(passa).forEach(x=>(groups[chiave(x)]??=[]).push(x));
   legalita();
@@ -2362,6 +2375,6 @@ fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+Object.keys(VALU
     db.rate=d.rates.DKK;db.rates={...db.rates,...d.rates};$('cambio').value=db.rate;save();draw();
   }).catch(()=>{});
 </script>
-<script src="online.js?v=31"></script>
+<script src="online.js?v=32"></script>
 </body>
 </html>
