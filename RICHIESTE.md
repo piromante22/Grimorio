@@ -1035,3 +1035,9 @@ Nota conclusiva: queste richieste non autorizzano a modificare indiscriminatamen
 ## 23 dicembre 2026: prova con gli amici
 
 > Sono in Italia con i miei amici più fidati e vorrei poter mettere in prova l'app. Riusciamo a fare un modello un attimo di prova dove appunto iniziamo a fare gli account, posso condividere i QR codes, loro possono fare il download e quindi di conseguenza c'è anche da sistemare tutto il discorso della wishlist, degli scambi, delle cose che si intrecciano e via dicendo.
+
+> Inoltre io vorrei che fosse possibile per me, in virtù di creatore di quest'app, capire quanti account sono stati creati, ma anche solo per tenere conto dei numeri, in maniera che se le cose crescono troppo riesco sempre a tenerla sotto controllo e riesco a fare gli upgrade di conseguenza, ecco.
+
+(Versione 29) Privacy: ogni account vede solo le proprie cose; scelta tra pubblica, solo amici (predefinita) e privata; Impostazioni sia nella Home sia nella barra sotto ("Tutti e due").
+
+> Ah sì, voglio che ci sia il simbolino del QR code nella home page, sopra, nella home page lì dove ci sono già i simbolini, ne aggiungiamo un altro lì sulla sinistra col QR code, che è così semplice, perché trovo che non sia facile da trovare. E poi ne metterei un altro nel market. Inoltre c'è una sezione che secondo me si potrebbe, cioè non lo so, una sezione i miei amici nel market, così vedi che, non lo so, magari vuoi cercare un amico perché sai che lo andrai a vedere e da quella sezione li riesci a trovare facilmente.

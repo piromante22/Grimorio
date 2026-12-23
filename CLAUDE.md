@@ -65,6 +65,8 @@ Restano: importazione da testo, CSV di ManaBox e backup; selezione multipla con 
 - Progetto Supabase: `cyclonic-trade` (eu-central-1, piano gratuito: va in pausa dopo 7 giorni senza uso).
 - Provato con utenti finti nel browser simulato, con Postgres locale e poi sul server vero (registrazione, amicizia, proposta, doppia conferma, eliminazione account). Non provati: telefoni veri, fotocamera per il QR, installazione su Android e iPhone.
 - Impostazioni (versione 29, `menuHome`): ingranaggio in alto a destra nella Home, sesta voce "Opzioni" nella barra sotto (scelta dell'utente: tutti e due) e pulsante nel profilo in Market.
+- Icona QR (versione 29) in alto nella Home, a sinistra delle altre (`#hqr`), e nella testata del Market. Market ha la sezione "I miei amici" (`mtab='friends'`, `ON.sezAmici`, ricerca per nome).
+- "Pubblica" dipende da `supabase/03-pubblico.sql`: finché manca sul server l'app se ne accorge (`pubOk`, `controllaPub`), la mostra spenta "In arrivo" e il resto funziona; appena il file è eseguito si accende da sola.
 - Numeri dell'app (versione 28, `supabase/02-numeri.sql`): menu > account > "Numeri dell'app", solo per chi ha `privato.profili.admin` (Riccardo). Solo conteggi; `numeri()` controlla sul server. Limiti del piano gratuito in `LIMITI`.
 - Non ci sono: notifiche ad app chiusa, chat, recensioni, ricerca per zona.
 

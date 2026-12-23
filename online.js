@@ -125,9 +125,17 @@ function scegli_(){
 // ---------- cosa vedono gli amici ----------
 const visDi=p=>{for(let k=p;k;k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'')if(db.vis?.[k])return db.vis[k]==='Community'?'Amici':db.vis[k];return db.visBase||'Amici'};
 const vetrina_=ok=>{const p=mioProfilo(ok);return{binder:p.binder,wish:p.wish,mazzi:p.mazzi.map(({nome,av,pz,n})=>({nome,av,pz,n}))}};
+// "Pubblica" si può scegliere solo quando il server ha l'aggiornamento supabase/03-pubblico.sql; se manca, tutto il resto funziona lo stesso
+const pubOk=()=>meta().pub===true;let tPubOk=0;
+async function controllaPub(){
+  if(pubOk()||Date.now()-tPubOk<300000)return;
+  try{await rpc('giocatori_pubblici');setMeta({pub:true})}catch(e){if(e.stato!==404)throw e}
+  tPubOk=Date.now();
+}
 async function pubblica(){
-  const v=vetrina_(p=>visDi(p)!=='Privata'),x=vetrina_(p=>visDi(p)==='Pubblica'),pub=x.binder.length||x.wish.length||x.mazzi.length?x:null,h=hash(JSON.stringify([v,pub]));if(meta().vsig===h)return;
-  await rpc('pubblica',{p_vetrina:v,p_pub:pub});setMeta({vsig:h});
+  await controllaPub();
+  const v=vetrina_(p=>visDi(p)!=='Privata'),x=vetrina_(p=>visDi(p)==='Pubblica'),pub=x.binder.length||x.wish.length||x.mazzi.length?x:null,h=hash(JSON.stringify([v,pub,pubOk()]));if(meta().vsig===h)return;
+  await rpc('pubblica',pubOk()?{p_vetrina:v,p_pub:pub}:{p_vetrina:v});setMeta({vsig:h});
 }
 // i dati degli altri non sono fidati: si tengono solo i campi noti, del tipo giusto
 const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -141,7 +149,7 @@ const leggiV=(a,r,amico)=>({id:a.id,nick:a.nick,v:a.v,amico,binder:arr(r?.binder
 // giocatori che hanno scelto "Pubblica": si leggono solo nella pagina Market, al massimo una volta al minuto
 const pubblici_=new Map();let tPub=0;
 async function pubblici(){
-  if(cur!=='%'||Date.now()-tPub<60000)return false;tPub=Date.now();
+  if(!pubOk()||cur!=='%'||Date.now()-tPub<60000)return false;tPub=Date.now();
   const l=await rpc('giocatori_pubblici');let nuovi=false;
   for(const id of [...pubblici_.keys()])if(!l.some(a=>a.id===id)){pubblici_.delete(id);nuovi=true}
   for(const a of l){if(!UU.test(a.id)||pubblici_.get(a.id)?.v===a.v)continue;
@@ -292,6 +300,7 @@ async function numeri(){
 // ---------- QR e amicizie ----------
 const link=()=>BASE+'?amico='+st.io.codice;
 async function mostraQR(){
+  if(!dentro())return account();
   if(!st)return avviso_(statoSync());
   if(!window.qrcode)try{await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='qr.js';s.onload=ok;s.onerror=ko;document.head.append(s)})}catch(e){}
   let img='';if(window.qrcode){const q=qrcode(0,'M');q.addData(link());q.make();img=q.createSvgTag({cellSize:4,margin:16,scalable:true})}
@@ -328,12 +337,14 @@ function leggiQR(){
   })();
 }
 const faccia=n=>`<span class="avatar" style="width:44px;height:44px;font-size:19px">${esc([...(n||'?')][0].toUpperCase())}</span>`;
+let cercaAm='';
+const rigaAmico=a=>`<button class="row" data-on="amico" data-id="${a.id}">${faccia(a.nick)}<span><b>${esc(a.nick)}</b><span class="mute">${a.binder.reduce((t,x)=>t+x.q,0)} ${L('carte offerte','cards offered')} · ${a.wish.length} ${L('cercate','wanted')}</span></span>›</button>`;
+const listaAmici=(q='')=>[...amici_.values()].filter(a=>norm(a.nick).includes(norm(q.trim()))).sort((a,b)=>a.nick.localeCompare(b.nick)).map(rigaAmico).join('')||`<p class="mute">${amici_.size?L('Nessun amico con questo nome.','No friend with this name.'):L('Ancora nessun amico. Fai inquadrare il tuo QR.','No friends yet. Let someone scan your QR code.')}</p>`;
+const richiesteHtml=()=>st.amici.filter(a=>a.stato==='attesa').map(a=>`<div class="blocco"><div class="prof">${faccia(a.nick)}<div><b>${esc(a.nick)}</b><span class="mute">${a.mia?L('Aspetti che accetti','Waiting for them to accept'):L('Vuole essere tuo amico','Wants to be your friend')}</span></div></div><div class="duebtn">${a.mia?'':`<button class="oro" data-on="si" data-id="${a.id}">${L('Accetta','Accept')}</button>`}<button data-on="togli" data-id="${a.id}">${a.mia?L('Annulla la richiesta','Cancel request'):L('Rifiuta','Decline')}</button></div></div>`).join('');
+const duoAmici=()=>`<div class="duebtn"><button class="oro" data-on="qr">${L('Il mio QR','My QR code')}</button><button data-on="leggi">${L('Aggiungi un amico','Add a friend')}</button></div>`;
 function amiciHtml(){
   if(!st)return `<p class="mute">${statoSync()}</p>`;
-  const r=st.amici.filter(a=>a.stato==='attesa');
-  return r.map(a=>`<div class="blocco"><div class="prof">${faccia(a.nick)}<div><b>${esc(a.nick)}</b><span class="mute">${a.mia?L('Aspetti che accetti','Waiting for them to accept'):L('Vuole essere tuo amico','Wants to be your friend')}</span></div></div><div class="duebtn">${a.mia?'':`<button class="oro" data-on="si" data-id="${a.id}">${L('Accetta','Accept')}</button>`}<button data-on="togli" data-id="${a.id}">${a.mia?L('Annulla la richiesta','Cancel request'):L('Rifiuta','Decline')}</button></div></div>`).join('')+
-    ([...amici_.values()].sort((a,b)=>a.nick.localeCompare(b.nick)).map(a=>`<button class="row" data-on="amico" data-id="${a.id}">${faccia(a.nick)}<span><b>${esc(a.nick)}</b><span class="mute">${a.binder.reduce((t,x)=>t+x.q,0)} ${L('carte offerte','cards offered')} · ${a.wish.length} ${L('cercate','wanted')}</span></span>›</button>`).join('')||(r.length?'':`<p class="mute">${L('Ancora nessun amico. Fai inquadrare il tuo QR.','No friends yet. Let someone scan your QR code.')}</p>`))+
-    `<div class="duebtn"><button class="oro" data-on="qr">${L('Il mio QR','My QR code')}</button><button data-on="leggi">${L('Aggiungi un amico','Add a friend')}</button></div>`;
+  const r=richiesteHtml();return r+(amici_.size||!r?listaAmici():'')+duoAmici();
 }
 function mostraAmici(){apri(`<div data-vivo="amici"></div><h2>${L('Amici','Friends')}</h2>`+amiciHtml())}
 
@@ -484,14 +495,22 @@ document.addEventListener('click',e=>{
 // ---------- pezzi usati da index.html ----------
 window.ON={
   entraMarket(){if(st&&!inCorso&&Date.now()-tPub>60000)setTimeout(giro)},
-  pubbliciHtml:()=>pubblici_.size?`<div class="sez"><h2>${L('Giocatori pubblici','Public players')}</h2></div>`+[...pubblici_.values()].map(a=>`<button class="row" data-on="amico" data-id="${a.id}">${faccia(a.nick)}<span><b>${esc(a.nick)}</b><span class="mute">${a.binder.reduce((t,x)=>t+x.q,0)} ${L('carte offerte','cards offered')} · ${a.wish.length} ${L('cercate','wanted')}</span></span>›</button>`).join(''):'',
+  pubbliciHtml:()=>pubblici_.size?`<div class="sez"><h2>${L('Giocatori pubblici','Public players')}</h2></div>`+[...pubblici_.values()].map(rigaAmico).join(''):'',
+  // sezione "I miei amici" del Market
+  sezAmici(){
+    if(!dentro())return this.striscia();if(!st)return `<p class="mute">${statoSync()}</p>`;
+    const r=richiesteHtml();if(!amici_.size)cercaAm='';
+    return r+(amici_.size?`<input class="svm" id="amq" value="${esc(cercaAm)}" placeholder="${L('Cerca un amico per nome','Search a friend by name')}" autocomplete="off">`:'')+`<div id="aml">${amici_.size||!r?listaAmici(cercaAm):''}</div>`+duoAmici();
+  },
+  cercaAmico(q){cercaAm=q;return listaAmici(q)},
+  get pubblico(){return pubOk()},
   privacyHtml(){
     if(!dentro())return'';const v=db.visBase||'Amici';
     const o=(k,n,t)=>`<button class="row" data-on="vb" data-v="${k}" aria-pressed="${v===k}"><i>${v===k?ico.spunta:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>'}</i><span><b>${n}</b><span class="mute">${t}</span></span></button>`;
-    return `<h3>${L('Chi vede le carte che offro e la Wish List','Who sees the cards I offer and my Wish List')}</h3>`+o('Pubblica',L('Pubblica','Public'),L('Chiunque abbia un account','Anyone with an account'))+o('Amici',L('Solo amici','Friends only'),L('Solo chi hai accettato','Only people you accepted'))+o('Privata',L('Privata','Private'),L('Solo tu. Gli Smart Match degli amici non ti trovano','Only you. Friends\' Smart Matches will not find you'))+
+    return `<h3>${L('Chi vede le carte che offro e la Wish List','Who sees the cards I offer and my Wish List')}</h3>`+(pubOk()?o('Pubblica',L('Pubblica','Public'),L('Chiunque abbia un account','Anyone with an account')):`<button class="row" disabled><i>${ico.persone}</i><span><b>${L('Pubblica','Public')}</b><span class="mute">${L('In arrivo','Coming soon')}</span></span></button>`)+o('Amici',L('Solo amici','Friends only'),L('Solo chi hai accettato','Only people you accepted'))+o('Privata',L('Privata','Private'),L('Solo tu. Gli Smart Match degli amici non ti trovano','Only you. Friends\' Smart Matches will not find you'))+
       `<p class="mute">${L('Il resto della collezione non lo vede mai nessuno.','Nobody ever sees the rest of your collection.')}</p>`+voceOn('vis',L('Scegli cartella per cartella','Choose folder by folder'),ico.cartella);
   },
-  salvato,daFare,offerte,amiciHtml,visDi,
+  salvato,daFare,offerte,visDi,
   get dentro(){return dentro()},
   giocatori:()=>[...amici_.values()],
   chiHa:c=>[...amici_.values()].filter(a=>a.binder.some(x=>vuole(c,x))).map(a=>a.nick),
